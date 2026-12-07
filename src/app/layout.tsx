@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { LiveClock } from "@/components/live-clock";
 import { NavLinks } from "@/components/nav-links";
+import { ScrollProgress } from "@/components/scroll-progress";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -21,6 +23,12 @@ export const metadata: Metadata = {
   description:
     "How much USD can actually leave a Solana token before the price craters. Exit capacity across every pool, a personal wallet view and a share card.",
 };
+
+const footerLinks = [
+  { href: "/", label: "Exit board" },
+  { href: "/wallet", label: "Wallet" },
+  { href: "/methodology", label: "Methodology" },
+];
 
 export default function RootLayout({
   children,
@@ -49,30 +57,67 @@ export default function RootLayout({
                   LIFEBOAT
                 </span>
               </Link>
-              <NavLinks />
+
+              <div className="flex items-center gap-4 sm:gap-6">
+                <NavLinks />
+                <span className="hidden items-center gap-2 border-l border-line pl-4 md:flex">
+                  <span className="size-1.5 rounded-full bg-ink blink" />
+                  <LiveClock className="text-muted" />
+                </span>
+              </div>
             </div>
+            <ScrollProgress />
           </header>
 
           <main id="main" className="flex-1">
             {children}
           </main>
 
-          <footer className="border-t border-ink">
+          <footer className="border-t border-ink bg-ink text-paper">
             <div className="mx-auto w-full max-w-[1400px] px-5 lg:px-8">
-              <div className="flex flex-col justify-between gap-6 py-10 md:flex-row md:items-end">
+              <div className="grid gap-10 py-12 md:grid-cols-[1.2fr_1fr] md:items-start">
                 <div>
-                  <p className="serif text-3xl leading-none tracking-[-0.02em]">
+                  <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.22em]">
+                    <span className="size-2 bg-paper" />
+                    LIFEBOAT
+                  </div>
+                  <p className="serif mt-6 text-3xl leading-[1.05] tracking-[-0.02em] sm:text-4xl">
                     Market cap is a rumor.
+                    <br />
+                    <span className="italic">Exit capacity is the truth.</span>
                   </p>
-                  <p className="serif text-3xl italic leading-none tracking-[-0.02em]">
-                    Exit capacity is the truth.
-                  </p>
+                  <div className="mt-8 flex flex-wrap gap-2">
+                    {footerLinks.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        className="rounded-full border border-paper/25 px-3.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-paper/70 transition-colors duration-500 hover:border-paper hover:text-paper"
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-                <div className="flex flex-col items-start gap-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted md:items-end">
-                  <span>Lifeboat · Long Tail hackathon</span>
-                  <span>Data by CoinGecko · Built on Solana</span>
-                  <span>Estimates, not quotes · Not financial advice</span>
+
+                <div className="grid grid-cols-2 gap-x-8 gap-y-3 font-mono text-[9px] uppercase tracking-[0.16em] text-paper/45 md:justify-items-end md:text-right">
+                  <span className="text-paper/80">Data by CoinGecko</span>
+                  <span>Built on Solana</span>
+                  <span>Estimates, not quotes</span>
+                  <span>Not financial advice</span>
+                  <span>Long Tail 2026</span>
+                  <span>
+                    <LiveClock />
+                  </span>
                 </div>
+              </div>
+
+              <div className="relative overflow-hidden border-t border-paper/20">
+                <p
+                  aria-hidden
+                  className="translate-y-[14%] select-none whitespace-nowrap font-mono text-[clamp(4rem,15.5vw,15rem)] leading-[0.72] font-semibold tracking-[-0.07em]"
+                >
+                  LIFEBOAT
+                </p>
               </div>
             </div>
           </footer>

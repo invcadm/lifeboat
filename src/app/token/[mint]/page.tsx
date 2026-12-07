@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CrowdedGauge } from "@/components/crowded-gauge";
+import { CopyLine } from "@/components/copy-line";
 import { ExitCurve } from "@/components/exit-curve";
 import { GradeChip } from "@/components/grade-chip";
 import { ShareButton } from "@/components/share-button";
@@ -145,9 +146,13 @@ export default async function TokenPage({
         ))}
       </dl>
 
+      <div className="mt-3 max-w-xl">
+        <CopyLine value={`/api/exit/${token.mint}`} />
+      </div>
+
       {/* Hero panel */}
       <TiltCard className="mt-6" max={2.5}>
-        <div className="border border-ink bg-ink/5 p-1.5">
+        <div className="corner-ticks relative border border-ink bg-ink/5 p-1.5">
           <section className="bg-ink p-5 text-paper sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-paper/50">

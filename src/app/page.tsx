@@ -55,21 +55,30 @@ export default function Home() {
           }}
         />
         <div className="relative mx-auto grid w-full max-w-[1400px] gap-10 px-5 pt-12 pb-0 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pt-20">
+          <span
+            aria-hidden
+            className="vertical-label absolute top-8 right-3 hidden font-mono text-[9px] uppercase tracking-[0.3em] text-muted xl:block"
+          >
+            01 / exit depth
+          </span>
           <div className="pb-14 lg:col-span-7 lg:pb-20">
             <Reveal>
-              <p className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.24em] text-muted">
-                <span className="size-1.5 bg-ink" />
-                Analytics · Long Tail 2026
-              </p>
+              <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+                <span className="flex items-center gap-2 border border-ink px-2.5 py-1 text-ink">
+                  <span className="size-1.5 bg-ink blink" />
+                  Live on Solana
+                </span>
+                <span>Analytics · Long Tail 2026</span>
+              </div>
             </Reveal>
 
             <Reveal delay={80}>
-              <h1 className="mt-6 text-[2.9rem] leading-[0.92] font-semibold tracking-[-0.05em] sm:text-7xl lg:text-[5.2rem]">
+              <h1 className="mt-6 text-[2.9rem] leading-[0.92] font-semibold tracking-[-0.055em] sm:text-7xl lg:text-[5.2rem]">
                 Market cap is
                 <br />
                 a rumor.
               </h1>
-              <p className="serif mt-1 text-[2.6rem] leading-[0.95] italic tracking-[-0.03em] sm:text-6xl lg:text-[4.4rem]">
+              <p className="serif mt-1 text-[2.6rem] leading-[0.95] italic tracking-[-0.035em] sm:text-6xl lg:text-[4.4rem]">
                 Exit capacity
                 <br />
                 is the truth.
@@ -176,20 +185,24 @@ export default function Home() {
         </div>
 
         <div className="mt-10 border-t border-ink">
-          <div className="hidden grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 border-b border-ink py-3 font-mono text-[9px] uppercase tracking-[0.16em] text-muted md:grid">
+          <div className="hidden grid-cols-[auto_2fr_1fr_1fr_1fr_auto] gap-4 border-b border-ink py-3 font-mono text-[9px] uppercase tracking-[0.16em] text-muted md:grid">
+            <span className="w-6">No.</span>
             <span>Token</span>
             <span className="text-right">Market cap</span>
             <span className="text-right">Exit @ −20%</span>
             <span className="text-right">ECR</span>
-            <span className="w-14 text-right">Grade</span>
+            <span className="w-8 text-right">G</span>
           </div>
 
           {board.map((r, i) => (
             <Reveal key={r.token.mint} delay={Math.min(i * 40, 240)}>
               <Link
                 href={`/token/${r.token.mint}`}
-                className="group grid grid-cols-[1fr_auto_auto] items-center gap-4 border-b border-line px-1 py-4 transition-colors duration-500 hover:border-ink hover:bg-ink hover:text-paper md:grid-cols-[2fr_1fr_1fr_1fr_auto] md:px-3"
+                className="group grid grid-cols-[auto_1fr_auto_auto] items-center gap-4 border-b border-line px-1 py-4 transition-colors duration-500 hover:border-ink hover:bg-ink hover:text-paper md:grid-cols-[auto_2fr_1fr_1fr_1fr_auto] md:px-3"
               >
+                <span className="tnum w-6 font-mono text-[10px] text-muted transition-colors group-hover:text-paper/40">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
                 <div className="min-w-0">
                   <div className="flex items-baseline gap-2">
                     <span className="text-base font-semibold tracking-[-0.01em]">
@@ -214,15 +227,14 @@ export default function Home() {
                   {fmtPct(r.ecr, 1)}
                 </span>
 
-                <span className="flex w-14 justify-end">
-                  <span
-                    className={`inline-flex size-8 items-center justify-center border border-ink font-mono text-[11px] font-semibold transition-colors group-hover:border-paper ${
-                      r.grade === "A" || r.grade === "B"
-                        ? "bg-ink text-paper group-hover:bg-paper group-hover:text-ink"
-                        : ""
-                    }`}
-                  >
-                    {r.grade}
+                <span className="flex w-8 justify-end">
+                  <span className="relative flex size-8 items-center justify-center overflow-hidden border border-ink font-mono text-[11px] font-semibold transition-colors duration-500 group-hover:border-paper">
+                    <span className="transition-transform duration-500 group-hover:-translate-y-5">
+                      {r.grade}
+                    </span>
+                    <span className="absolute inset-0 flex translate-y-5 items-center justify-center transition-transform duration-500 group-hover:translate-y-0">
+                      ↗
+                    </span>
                   </span>
                 </span>
               </Link>

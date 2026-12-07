@@ -52,6 +52,54 @@ body::after {
   font-variant-numeric: tabular-nums;
 }
 
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+.vertical-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* Technical-drawing corner marks. Inherits currentColor. */
+.corner-ticks::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size:
+    12px 1px, 1px 12px, 12px 1px, 1px 12px,
+    12px 1px, 1px 12px, 12px 1px, 1px 12px;
+  background-position:
+    left top, left top, right top, right top,
+    left bottom, left bottom, right bottom, right bottom;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.18;
+  }
+}
+
+.blink {
+  animation: blink 1.8s ease-in-out infinite;
+}
+
 .serif {
   font-family: var(--font-instrument), Georgia, serif;
   font-weight: 400;
