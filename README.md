@@ -11,6 +11,8 @@ How many dollars can actually leave a Solana token before the price gives way.
 [![Built on Solana](https://img.shields.io/badge/Built_on-Solana-0a0a09?style=flat-square&labelColor=f6f5f0&color=0a0a09)](https://solana.com)
 [![MIT](https://img.shields.io/badge/License-MIT-0a0a09?style=flat-square&labelColor=f6f5f0&color=0a0a09)](#license)
 
+**[Live app →](https://lifeboat-hellojarvas19s-projects.vercel.app)**
+
 <img src="docs/exit-board.jpg" alt="Lifeboat exit board" width="100%" />
 
 </div>
