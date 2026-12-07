@@ -326,14 +326,14 @@ body::after {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: translateZ(calc(var(--z) * 24px));
+  transform: translateZ(calc(var(--z) * 30px));
   transition: transform 0.8s var(--ease);
   border: 1px solid var(--ink);
   border-radius: 18px;
 }
 
 .stack-scene:hover .plate {
-  transform: translateZ(calc(var(--z) * 24px + 18px));
+  transform: translateZ(calc(var(--z) * 30px + 18px));
 }
 
 /* ---------------- intro sketch ---------------- */

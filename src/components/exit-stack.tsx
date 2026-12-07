@@ -36,13 +36,20 @@ export function ExitStack({ layers = defaults }: { layers?: StackLayer[] }) {
                   </span>
                 </div>
                 <div className="flex items-end justify-between">
-                  <span className="tnum font-mono text-[22px] tracking-[-0.03em]">
-                    {layer.value}
-                  </span>
                   {top ? (
-                    <span className="serif text-base italic opacity-60">exit</span>
+                    <>
+                      <span className="tnum font-mono text-[22px] tracking-[-0.03em]">
+                        {layer.value}
+                      </span>
+                      <span className="serif text-base italic opacity-60">
+                        exit
+                      </span>
+                    </>
                   ) : (
-                    <span className="h-px w-8 bg-current opacity-25" />
+                    <>
+                      <span className="h-px w-16 bg-current opacity-20" />
+                      <span className="h-px w-6 bg-current opacity-20" />
+                    </>
                   )}
                 </div>
               </div>
