@@ -11,7 +11,7 @@ How many dollars can actually leave a Solana token before the price gives way.
 [![Built on Solana](https://img.shields.io/badge/Built_on-Solana-0a0a09?style=flat-square&labelColor=f6f5f0&color=0a0a09)](https://solana.com)
 [![MIT](https://img.shields.io/badge/License-MIT-0a0a09?style=flat-square&labelColor=f6f5f0&color=0a0a09)](#license)
 
-<img src="docs/exit-board.png" alt="Lifeboat exit board" width="100%" />
+<img src="docs/exit-board.jpg" alt="Lifeboat exit board" width="100%" />
 
 </div>
 
@@ -49,8 +49,8 @@ Each plate is the same token at a different level of honesty. The stack tilts to
 
 <table>
 <tr>
-<td width="50%"><img src="docs/design-intro.png" alt="Blueprint intro" /></td>
-<td width="50%"><img src="docs/design-method.png" alt="Pools converge into one number" /></td>
+<td width="50%"><img src="docs/design-intro.jpg" alt="Blueprint intro" /></td>
+<td width="50%"><img src="docs/design-method.jpg" alt="Pools converge into one number" /></td>
 </tr>
 <tr>
 <td><sub><b>Blueprint intro.</b> First visit draws the page as a technical sketch — rails, measured blocks, cursors — then the sheet lifts.</sub></td>
@@ -58,11 +58,11 @@ Each plate is the same token at a different level of honesty. The stack tilts to
 </tr>
 </table>
 
-<img src="docs/token-report.png" alt="Token exit report" width="100%" />
+<img src="docs/token-report.jpg" alt="Token exit report" width="100%" />
 
 The visual language is monochrome and editorial on purpose: paper, ink, and data. No gradient. No glow. Instrument Sans for voice, Instrument Serif for emphasis, IBM Plex Mono for every figure.
 
-<img src="docs/wallet.png" alt="Wallet exit check" width="100%" />
+<img src="docs/wallet.jpg" alt="Wallet exit check" width="100%" />
 
 ---
 
