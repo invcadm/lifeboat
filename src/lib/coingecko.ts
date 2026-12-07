@@ -66,6 +66,7 @@ async function fetchJson(
             accept: "application/json",
             ...(API_KEY ? { "x-cg-pro-api-key": API_KEY } : {}),
           },
+          signal: AbortSignal.timeout(20_000),
         });
         if (res.status === 429 || res.status >= 500) {
           throw new Error(`Coingecko ${res.status}`);
@@ -136,5 +137,37 @@ export function getCoinMarkets(
   return fetchJson(`/coins/markets`, 2 * 60_000, {
     vs_currency: "usd",
     ...params,
+  });
+}
+
+export function getWalletBalances(
+  network: string,
+  address: string,
+  params: Record<string, string | number | undefined> = {},
+) {
+  return fetchJson(`/onchain/wallets/${address}/balances`, 60_000, {
+    networks: network,
+    ...params,
+  });
+}
+
+export function getSimplePrice(ids: string, vsCurrency = "usd") {
+  return fetchJson(`/simple/price`, 30_000, {
+    ids,
+    vs_currencies: vsCurrency,
+    include_last_updated_at: "true",
+  });
+}
+
+export function getSimpleTokenPrice(
+  platform: string,
+  addresses: string[],
+  vsCurrency = "usd",
+) {
+  return fetchJson(`/simple/token_price/${platform}`, 45_000, {
+    contract_addresses: addresses.join(","),
+    vs_currencies: vsCurrency,
+    include_24hr_vol: "true",
+    include_market_cap: "true",
   });
 }

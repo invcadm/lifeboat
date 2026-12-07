@@ -55,8 +55,10 @@ USE_FIXTURES=0
 Browser (Next.js App Router)
  ├─ /                      Exit Board, hero stat, search
  ├─ /token/[mint]          Exit report, ladder, curve, pools, share
+ ├─ /wallet                Wallet connect, SPL balances, personal exit check
  ├─ /methodology           Formulas, data sources, limits
  ├─ /api/exit/[mint]       JSON report
+ ├─ /api/wallet/[owner]    Wallet holdings + per-position exit assessment
  └─ /api/og/exit/[mint]    1200×630 share card (next/og)
 
 lib/
@@ -81,13 +83,16 @@ The exit engine is pure TypeScript with no network dependency, which is why it i
 | `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour` | Price context for the report |
 | `GET /onchain/pools/megafilter` | Risk-board discovery params (Analyst+) |
 | `GET /coins/markets` | Reference market context for listed coins |
+| `GET /simple/token_price/{platform}` | USD value of wallet holdings (batched) |
+| `GET /simple/price` | SOL reference price |
 
 Data is attributed as **Data by CoinGecko** in the UI and README, per the attribution guide.
 
 ## How Solana is used
 
 - The entire dataset is **Solana onchain** pool and token data (network id `solana`).
-- Wallet connect + SPL balances for the personal exit view is the next milestone in this repo's plan.
+- **Wallet dashboard** (`/wallet`): connect Phantom (or any injected Solana provider), read SPL + Token-2022 balances over Helius RPC (`getTokenAccountsByOwner`, `getBalance`), then simulate exiting each position into its real pools. Read-only: no signatures, no custody, no transactions.
+- A bundled demo portfolio (`/wallet` → "Try demo portfolio") shows the flow without a wallet.
 - The product is read-only: no custody, no transactions, no program.
 
 ## Methodology (short)
@@ -117,14 +122,14 @@ Capacity at impact `L` is the largest USD out whose impact stays within `L`. `EC
 
 ## Demo dataset
 
-Eight fictional Solana tokens with realistic pool structures, so the app runs without a key. Clearly labeled "Demo dataset" in the UI.
+Eight fictional Solana tokens with realistic pool structures, so the app runs without a key. Clearly labeled "Demo dataset" in the UI. The Exit Board is a sample board; any mint can be searched for live data when a key is configured.
 
 ## Roadmap
 
 - [x] Exit simulator + multi-pool routing + tests
 - [x] Exit Board, token report, impact ladder, exit curve, share card, JSON API
 - [x] Methodology page
-- [ ] Wallet connect + SPL balances → personal exit dashboard
+- [x] Wallet connect + SPL balances → personal exit dashboard
 - [ ] Onchain memo receipt for shared reports
 - [ ] Blink "Check exit"
 

@@ -35,6 +35,9 @@ export default function RootLayout({
                 <Link href="/" className="transition-colors hover:text-ink">
                   Exit board
                 </Link>
+                <Link href="/wallet" className="transition-colors hover:text-ink">
+                  Wallet
+                </Link>
                 <Link
                   href="/methodology"
                   className="transition-colors hover:text-ink"

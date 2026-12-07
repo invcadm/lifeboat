@@ -27,9 +27,13 @@ function toPoolInput(raw: unknown, mint: string, fallbackPrice: number): PoolInp
   const a = asObject(p.attributes);
   const baseId = asString(atPath(p, ["relationships", "base_token", "data", "id"]));
   const isBase = baseId.toLowerCase().endsWith(mint.toLowerCase());
+  // Use the token's market price for every pool so depth and valuation share
+  // one basis. Pool-level prices for the same token can disagree by 10x+ on
+  // thin or concentrated pools; mixing them makes exit > value.
   const price =
-    asNumber(isBase ? a.base_token_price_usd : a.quote_token_price_usd) ||
-    fallbackPrice;
+    fallbackPrice > 0
+      ? fallbackPrice
+      : asNumber(isBase ? a.base_token_price_usd : a.quote_token_price_usd);
   const reserveUsd = asNumber(a.reserve_in_usd);
   const quoteReserveUsd = reserveUsd / 2;
   const dex = asString(a.dex_id ?? atPath(p, ["relationships", "dex", "data", "id"]), "dex");
@@ -76,24 +80,23 @@ function top10FromHolders(raw: unknown): number | undefined {
 }
 
 async function loadFromApi(mint: string): Promise<TokenSummary> {
-  const tokenRaw = await getOnchainToken(NETWORK, mint);
+  // All three calls are independent: overlap them instead of paying latency 3x.
+  const [tokenRaw, poolsRaw, holdersRaw] = await Promise.all([
+    getOnchainToken(NETWORK, mint),
+    getTokenPools(NETWORK, mint),
+    getTokenHolders(NETWORK, mint).catch(() => null),
+  ]);
   const attr = asObject(atPath(tokenRaw, ["data", "attributes"]));
   const address = asString(attr.address, mint);
   const price = asNumber(attr.price_usd);
 
-  const poolsRaw = await getTokenPools(NETWORK, address);
   const pools = asArray(atPath(poolsRaw, ["data"]))
     .map((p) => toPoolInput(p, address, price))
     .filter((p) => p.quoteReserveUsd > 0 && p.tokenReserve > 0)
     .sort((a, b) => b.quoteReserveUsd - a.quoteReserveUsd)
     .slice(0, 5);
 
-  let top10 = 0;
-  try {
-    top10 = top10FromHolders(await getTokenHolders(NETWORK, address)) ?? 0;
-  } catch {
-    // Holders are Analyst+; the product must still work without them.
-  }
+  const top10 = holdersRaw ? (top10FromHolders(holdersRaw) ?? 0) : 0;
 
   return {
     mint: address,
