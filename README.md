@@ -1,36 +1,133 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lifeboat
 
-## Getting Started
+**Market cap is a rumor. Exit capacity is the truth.**
 
-First, run the development server:
+A Solana holder sees a $40M market cap on every site. Lifeboat asks a different question: how many dollars can actually leave that token before the price gives way? It routes a hypothetical sale across every pool the token trades in, applies each pool's reserves and fee, and reports the USD exitable before −5 / −10 / −20 / −35% average price impact.
+
+Built for the **Long Tail** hackathon (Coingecko API × Superteam, Solana), Analytics, Data & Media track.
+
+---
+
+## What it does
+
+- **Exit report for any Solana mint** (demo dataset offline, live Coingecko onchain data with an API key).
+- **Impact ladder**: exitable USD at −5%, −10%, −20%, −35%.
+- **Exit Capacity Ratio (ECR)**: capacity@−20% ÷ market cap. The one number to remember.
+- **Exit curve**: USD out vs price impact, with optimal multi-pool routing.
+- **Crowded-exit heuristic**: top-10 holders' queue vs available capacity.
+- **Grade A–F** from ECR and crowding.
+- **Share card** (OG image) and JSON API for every report.
+- **CLMM honesty**: concentrated-liquidity pools are shown as a pessimistic/optimistic ECR range, never as fake precision.
+
+## Quickstart
 
 ```bash
+npm install
+cp .env.example .env   # no key needed: fixtures are the default without a key
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. Try the symbol `DEMO` or any mint from the Exit Board.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+With a Coingecko Pro key:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# .env
+COINGECKO_API_KEY=cg-pro-your-key
+USE_FIXTURES=0
+```
 
-## Learn More
+`USE_FIXTURES=1` forces the bundled demo dataset (offline, no key, stable for demos).
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command | What |
+|---|---|
+| `npm run dev` | Next.js dev server |
+| `npm run build` | Production build + type check + lint |
+| `npm start` | Production server |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest: exit simulator, routing, capacity, scoring |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Architecture
 
-## Deploy on Vercel
+```
+Browser (Next.js App Router)
+ ├─ /                      Exit Board, hero stat, search
+ ├─ /token/[mint]          Exit report, ladder, curve, pools, share
+ ├─ /methodology           Formulas, data sources, limits
+ ├─ /api/exit/[mint]       JSON report
+ └─ /api/og/exit/[mint]    1200×630 share card (next/og)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+lib/
+ ├─ exit.ts       pure math: allocation, sale simulation, capacity, ECR, grade, curve
+ ├─ report.ts     token resolution (fixtures or Coingecko) -> ExitReport
+ ├─ coingecko.ts  rate-limited, cached Pro API client
+ ├─ cache.ts      SWR + single-flight in-memory cache
+ ├─ fixtures.ts   demo dataset (8 Solana tokens)
+ └─ json.ts       safe accessors for untrusted API JSON
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The exit engine is pure TypeScript with no network dependency, which is why it is unit tested.
+
+## How Coingecko API is used
+
+| Endpoint | Powers |
+|---|---|
+| `GET /onchain/networks/solana/tokens/{mint}` | Token identity, price, market cap, FDV |
+| `GET /onchain/networks/solana/tokens/{mint}/pools` | Every pool, its reserves and age → the entire exit simulation |
+| `GET /onchain/networks/solana/tokens/{mint}/holders` | Top-10 concentration → crowded-exit heuristic |
+| `GET /onchain/networks/solana/pools/{pool}/info` | Pool detail (fee tier, reserve split) |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour` | Price context for the report |
+| `GET /onchain/pools/megafilter` | Risk-board discovery params (Analyst+) |
+| `GET /coins/markets` | Reference market context for listed coins |
+
+Data is attributed as **Data by CoinGecko** in the UI and README, per the attribution guide.
+
+## How Solana is used
+
+- The entire dataset is **Solana onchain** pool and token data (network id `solana`).
+- Wallet connect + SPL balances for the personal exit view is the next milestone in this repo's plan.
+- The product is read-only: no custody, no transactions, no program.
+
+## Methodology (short)
+
+For a pool with token reserve `T`, USD quote reserve `Q` and fee `f`, selling `Δ` tokens yields:
+
+```
+Δ'  = Δ · (1 − f)
+out = Q · Δ' / (T + Δ')
+impact = 1 − (out / Δ) / (Q / T)
+```
+
+A sale is split across pools so every pool ends at the same marginal price (bisection on λ):
+
+```
+Δ' = sqrt(Q · T · f / λ) − T
+```
+
+Capacity at impact `L` is the largest USD out whose impact stays within `L`. `ECR = capacity@20% / market cap`. Full detail at `/methodology`.
+
+### Assumptions & limits
+
+- Quote reserve assumed to be 50% of pool reserve when the API exposes only `reserve_in_usd`.
+- CLMM pools approximated as constant product with a 0.5×–1× depth range.
+- Default fee 30 bps when the API does not expose the fee tier.
+- Estimates, not quotes: no MEV, priority fees or cross-venue routing. Not financial advice.
+
+## Demo dataset
+
+Eight fictional Solana tokens with realistic pool structures, so the app runs without a key. Clearly labeled "Demo dataset" in the UI.
+
+## Roadmap
+
+- [x] Exit simulator + multi-pool routing + tests
+- [x] Exit Board, token report, impact ladder, exit curve, share card, JSON API
+- [x] Methodology page
+- [ ] Wallet connect + SPL balances → personal exit dashboard
+- [ ] Onchain memo receipt for shared reports
+- [ ] Blink "Check exit"
+
+## License
+
+MIT

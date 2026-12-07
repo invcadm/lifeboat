@@ -1,103 +1,156 @@
-import Image from "next/image";
+import Link from "next/link";
+import { SearchBox } from "@/components/search-box";
+import { GradeChip } from "@/components/grade-chip";
+import { isFixtureMode } from "@/lib/coingecko";
+import { fixtureTokens } from "@/lib/fixtures";
+import { fmtPct, fmtUsd, shortMint } from "@/lib/format";
+import { getBoard } from "@/lib/report";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const board = getBoard().sort((a, b) => b.ecr - a.ecr);
+  const ecrs = board.map((r) => r.ecr).sort((a, b) => a - b);
+  const median = ecrs.length
+    ? ecrs[Math.floor(ecrs.length / 2)]
+    : 0;
+  const totalMcap = board.reduce((s, r) => s + r.token.marketCapUsd, 0);
+  const demo = isFixtureMode();
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const searchTokens = fixtureTokens.map((t) => ({
+    mint: t.mint,
+    symbol: t.symbol,
+    name: t.name,
+  }));
+
+  return (
+    <>
+      <section className="relative overflow-hidden border-b border-line">
+        <div
+          aria-hidden
+          className="hairline pointer-events-none absolute inset-0 opacity-50"
+          style={{
+            maskImage: "linear-gradient(to bottom, black, transparent 85%)",
+            WebkitMaskImage: "linear-gradient(to bottom, black, transparent 85%)",
+          }}
+        />
+        <div className="relative mx-auto w-full max-w-6xl px-5 pt-14 pb-12">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+            Analytics track · Long Tail 2026
+          </p>
+
+          <div className="mt-5 grid gap-10 md:grid-cols-[1.5fr_1fr] md:items-end">
+            <div>
+              <h1 className="max-w-2xl text-[2.6rem] leading-[0.98] font-semibold tracking-[-0.04em] sm:text-6xl">
+                Market cap is a rumor.
+                <br />
+                <span className="text-signal">Exit capacity</span> is the truth.
+              </h1>
+              <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted">
+                Lifeboat routes a hypothetical sale across every Solana pool a token
+                trades in, then asks one question: how many dollars can actually
+                leave before the price gives way?
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-ink p-6 text-paper">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-paper/60">
+                Median exit capacity ratio
+              </p>
+              <p className="tnum mt-2 font-mono text-5xl font-semibold tracking-[-0.04em]">
+                {fmtPct(median, 1)}
+              </p>
+              <p className="mt-2 text-[13px] leading-relaxed text-paper/70">
+                of market cap is exitable before −20% price impact, across the
+                tokens on this board.
+              </p>
+              <div className="mt-5 flex items-center justify-between border-t border-paper/15 pt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-paper/50">
+                <span>{board.length} tokens</span>
+                <span className="tnum">{fmtUsd(totalMcap)} mcap</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-9 max-w-xl">
+            <SearchBox tokens={searchTokens} />
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-6xl px-5 py-12">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold tracking-[-0.02em]">Exit board</h2>
+            <p className="mt-1 text-[13px] text-muted">
+              Sorted by Exit Capacity Ratio. Higher is safer to hold.
+            </p>
+          </div>
+          {demo ? (
+            <span className="rounded-full border border-line bg-card px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+              Demo dataset
+            </span>
+          ) : null}
+        </div>
+
+        <div className="overflow-x-auto rounded-lg border border-line bg-card">
+          <table className="w-full min-w-[720px] text-left">
+            <thead>
+              <tr className="border-b border-line font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                <th className="px-4 py-3 font-normal">Token</th>
+                <th className="px-4 py-3 text-right font-normal">Market cap</th>
+                <th className="px-4 py-3 text-right font-normal">Exit @ −20%</th>
+                <th className="px-4 py-3 text-right font-normal">ECR</th>
+                <th className="px-4 py-3 text-right font-normal">Crowd</th>
+                <th className="px-4 py-3 text-right font-normal">Grade</th>
+              </tr>
+            </thead>
+            <tbody>
+              {board.map((r) => (
+                <tr
+                  key={r.token.mint}
+                  className="group border-b border-line/70 last:border-0"
+                >
+                  <td className="px-4 py-3">
+                    <Link href={`/token/${r.token.mint}`} className="block">
+                      <span className="text-sm font-semibold group-hover:underline">
+                        {r.token.symbol}
+                      </span>
+                      <span className="ml-2 text-[12px] text-muted">{r.token.name}</span>
+                      <span className="mt-0.5 block font-mono text-[10px] text-muted/80">
+                        {shortMint(r.token.mint)}
+                      </span>
+                    </Link>
+                  </td>
+                  <td className="tnum px-4 py-3 text-right font-mono text-[13px]">
+                    {fmtUsd(r.token.marketCapUsd)}
+                  </td>
+                  <td className="tnum px-4 py-3 text-right font-mono text-[13px]">
+                    {fmtUsd(r.capacity.at20Pct)}
+                  </td>
+                  <td className="tnum px-4 py-3 text-right font-mono text-[13px]">
+                    {fmtPct(r.ecr, 1)}
+                  </td>
+                  <td className="tnum px-4 py-3 text-right font-mono text-[13px] text-muted">
+                    {Number.isFinite(r.crowdedExit.squeeze)
+                      ? `${r.crowdedExit.squeeze.toFixed(1)}×`
+                      : "∞"}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end">
+                      <GradeChip grade={r.grade} size="sm" />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+          <Link href="/methodology" className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+            How the numbers are made
+          </Link>
+          <span>Estimates, not quotes. No financial advice.</span>
+        </div>
+      </section>
+    </>
   );
 }
