@@ -1,146 +1,171 @@
+<div align="center">
+
 # Lifeboat
 
 **Market cap is a rumor. Exit capacity is the truth.**
 
-A Solana holder sees a $40M market cap on every site. Lifeboat asks a different question: how many dollars can actually leave that token before the price gives way? It routes a hypothetical sale across every pool the token trades in, applies each pool's reserves and fee, and reports the USD exitable before −5 / −10 / −20 / −35% average price impact.
+How many dollars can actually leave a Solana token before the price gives way.
 
-Built for the **Long Tail** hackathon (Coingecko API × Superteam, Solana), Analytics, Data & Media track.
+[![Long Tail 2026](https://img.shields.io/badge/Long_Tail_2026-Analytics-0a0a09?style=flat-square&labelColor=f6f5f0&color=0a0a09)](https://superteam.fun/earn/hackathon/long-tail)
+[![Data by CoinGecko](https://img.shields.io/badge/Data_by-CoinGecko-0a0a09?style=flat-square&labelColor=f6f5f0&color=0a0a09)](https://www.coingecko.com)
+[![Built on Solana](https://img.shields.io/badge/Built_on-Solana-0a0a09?style=flat-square&labelColor=f6f5f0&color=0a0a09)](https://solana.com)
+[![MIT](https://img.shields.io/badge/License-MIT-0a0a09?style=flat-square&labelColor=f6f5f0&color=0a0a09)](#license)
 
-![Exit board](docs/exit-board.png)
-![Token exit report](docs/token-report.png)
-![Wallet exit check](docs/wallet.png)
+<img src="docs/exit-board.png" alt="Lifeboat exit board" width="100%" />
+
+</div>
+
+---
+
+## The problem
+
+A token shows a $40M market cap on every site. That number is price × supply.
+
+It says nothing about how much cash the market will absorb at that price. A wallet holding 60% of a thin pool is rich on paper and trapped in practice. Every dashboard shows the price. None show the door.
+
+**Lifeboat measures the door.**
 
 ---
 
 ## What it does
 
-- **Exit report for any Solana mint** (demo dataset offline, live Coingecko onchain data with an API key).
-- **Impact ladder**: exitable USD at −5%, −10%, −20%, −35%.
-- **Exit Capacity Ratio (ECR)**: capacity@−20% ÷ market cap. The one number to remember.
-- **Exit curve**: USD out vs price impact, with optimal multi-pool routing.
-- **Crowded-exit heuristic**: top-10 holders' queue vs available capacity.
-- **Grade A–F** from ECR and crowding.
-- **Share card** (OG image) and JSON API for every report.
-- **CLMM honesty**: concentrated-liquidity pools are shown as a pessimistic/optimistic ECR range, never as fake precision.
+- **Exit capacity** — the USD that can leave a token before −5 / −10 / −20 / −35% average impact, across every pool it trades in.
+- **Exit Capacity Ratio (ECR)** — capacity@−20% ÷ market cap. One number you can repeat.
+- **Crowded exit** — the insider queue versus available capacity.
+- **Wallet check** — connect, and every position is marked at what it would realize, not what it quotes.
+- **Onchain receipt** — the report is hashed and stamped in a Solana memo, so a shared number can't be edited after the fact.
+
+No custody. No transactions beyond the optional memo. Estimates, not quotes.
+
+---
+
+## The 3D read
+
+The hero is the argument: four plates stacked in perspective.
+
+> Market cap → pool depth → exitable → what you keep
+
+Each plate is the same token at a different level of honesty. The stack tilts toward you on hover, because that is the whole thesis — the number you were shown is only the top layer.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/design-intro.png" alt="Blueprint intro" /></td>
+<td width="50%"><img src="docs/design-method.png" alt="Pools converge into one number" /></td>
+</tr>
+<tr>
+<td><sub><b>Blueprint intro.</b> First visit draws the page as a technical sketch — rails, measured blocks, cursors — then the sheet lifts.</sub></td>
+<td><sub><b>Five pools in, one number out.</b> Rails draw on entry, then a dashed pulse keeps flowing.</sub></td>
+</tr>
+</table>
+
+<img src="docs/token-report.png" alt="Token exit report" width="100%" />
+
+The visual language is monochrome and editorial on purpose: paper, ink, and data. No gradient. No glow. Instrument Sans for voice, Instrument Serif for emphasis, IBM Plex Mono for every figure.
+
+<img src="docs/wallet.png" alt="Wallet exit check" width="100%" />
+
+---
 
 ## Quickstart
 
 ```bash
 npm install
-cp .env.example .env   # no key needed: fixtures are the default without a key
+cp .env.example .env     # optional: without a key it runs on the demo dataset
 npm run dev
 ```
 
-Open http://localhost:3000. Try the symbol `DEMO` or any mint from the Exit Board.
+Open http://localhost:3000 and try `DEMO`.
 
-With a Coingecko Pro key:
+With live data:
 
-```bash
-# .env
-COINGECKO_API_KEY=cg-pro-your-key
+```env
+COINGECKO_API_KEY=your_pro_key
 USE_FIXTURES=0
+HELIUS_RPC_URL=https://mainnet.helius-rpc.com/?api-key=...
 ```
 
-`USE_FIXTURES=1` forces the bundled demo dataset (offline, no key, stable for demos).
+`USE_FIXTURES=1` forces the bundled dataset — no key, no network, stable for demos.
 
-## Scripts
+---
 
-| Command | What |
-|---|---|
-| `npm run dev` | Next.js dev server |
-| `npm run build` | Production build + type check + lint |
-| `npm start` | Production server |
-| `npm run lint` | ESLint |
-| `npm test` | Vitest: exit simulator, routing, capacity, scoring, wallet assessment, receipt digest |
-
-## Architecture
+## How it works
 
 ```
-Browser (Next.js App Router)
- ├─ /                      Exit Board, hero stat, search
- ├─ /token/[mint]          Exit report, ladder, curve, pools, share
- ├─ /wallet                Wallet connect, SPL balances, personal exit check
- ├─ /methodology           Formulas, data sources, limits
- ├─ /api/exit/[mint]       JSON report
- ├─ /api/wallet/[owner]    Wallet holdings + per-position exit assessment
- ├─ /api/receipt/[mint]    Canonical snapshot + SHA-256 digest + memo
- ├─ /api/memo/prepare      Recent blockhash for the receipt transaction
- ├─ /api/memo/verify/[sig] Read a stamped memo back from Solana
- └─ /api/og/exit/[mint]    1200×630 share card (next/og)
+Browser
+ ├─ /                 exit board, search, ⌘K
+ ├─ /token/[mint]     exit report, ladder, curve, pools, share, stamp
+ └─ /wallet           connect, read balances, assess each position
 
-lib/
- ├─ exit.ts       pure math: allocation, sale simulation, capacity, ECR, grade, curve
- ├─ report.ts     token resolution (fixtures or Coingecko) -> ExitReport
- ├─ coingecko.ts  rate-limited, cached Pro API client
- ├─ cache.ts      SWR + single-flight in-memory cache
- ├─ fixtures.ts   demo dataset (8 Solana tokens)
- ├─ helius.ts     Solana JSON-RPC client
- ├─ wallet.ts     position assessment + wallet summary
- ├─ receipt.ts    canonical snapshot, SHA-256 digest, memo build/parse
- └─ json.ts       safe accessors for untrusted API JSON
+Server
+ ├─ lib/exit.ts       pure math: allocation, sale simulation, capacity, ECR
+ ├─ lib/report.ts     token → ExitReport
+ ├─ lib/coingecko.ts  rate-limited Pro client (6 rps, SWR cache, retries)
+ └─ api/*             exit · wallet · receipt · memo · og
 ```
 
 The exit engine is pure TypeScript with no network dependency, which is why it is unit tested.
 
-## How Coingecko API is used
+### CoinGecko API
 
 | Endpoint | Powers |
 |---|---|
-| `GET /onchain/networks/solana/tokens/{mint}` | Token identity, price, market cap, FDV |
-| `GET /onchain/networks/solana/tokens/{mint}/pools` | Every pool, its reserves and age → the entire exit simulation |
-| `GET /onchain/networks/solana/tokens/{mint}/holders` | Top-10 concentration → crowded-exit heuristic |
-| `GET /onchain/wallets/{address}/balances` | SPL balances for the wallet dashboard |
-| `GET /simple/price` | SOL reference price |
+| `/onchain/networks/solana/tokens/{mint}` | identity, price, market cap |
+| `…/tokens/{mint}/pools` | every pool, reserves, age → the simulation |
+| `…/tokens/{mint}/top_holders` | top-10 concentration → crowded exit |
+| `…/pools/{pool}/info` · `ohlcv` | fee tier, price context |
+| `/onchain/wallets/{owner}/balances` | wallet holdings in one call |
+| `/simple/price` · `/simple/token_price` | USD marks |
 
-`coingecko.ts` also exposes helpers for pool info/OHLCV, megafilter, coins markets and batched token prices; they are not wired into the current UI.
+### Solana
 
-**Data by CoinGecko.** Attribution is also shown in the UI, per the attribution guide.
+- All depth data is Solana onchain (`solana` network id).
+- Wallet balances over Helius RPC (`getBalance`) plus CoinGecko's SPL balances.
+- Receipts are Memo program transactions: `lifeboat:v1:<mint>:<sha256>:<timestamp>`, signed by the user. `/api/memo/verify/<signature>` reads it back from chain.
 
-## How Solana is used
+### The math
 
-- The entire dataset is **Solana onchain** pool and token data (network id `solana`).
-- **Wallet dashboard** (`/wallet`): connect Phantom (or any injected Solana provider), read SPL balances from Coingecko's onchain wallet endpoint plus the SOL balance over Helius RPC (`getBalance`), then simulate exiting each position into its real pools. Reading a wallet is read-only: no custody, and no transaction is sent.
-- A bundled demo portfolio (`/wallet` → "Try demo portfolio") shows the flow without a wallet.
-- **Onchain receipt**: the report is canonicalized to deterministic JSON, SHA-256 hashed, and stamped in a Solana Memo transaction (`lifeboat:v1:<mint>:<digest>:<timestamp>`) signed by the user's wallet. The snapshot can be downloaded, and anyone can re-hash it and compare with the memo; `/api/memo/verify/<signature>` reads the memo back from chain. This makes a shared report tamper-evident.
-- The product is read-only: no custody, no transactions beyond the optional memo, no program.
-
-## Methodology (short)
-
-For a pool with token reserve `T`, USD quote reserve `Q` and fee `f`, selling `Δ` tokens yields:
+For a pool with token reserve `T`, quote reserve `Q` and fee `f`, selling `Δ`:
 
 ```
-Δ'  = Δ · (1 − f)
+Δ' = Δ · (1 − f)
 out = Q · Δ' / (T + Δ')
 impact = 1 − (out / Δ) / (Q / T)
 ```
 
-A sale is split across pools so every pool ends at the same marginal price (bisection on λ):
+A sale splits so every pool ends at the same marginal price (bisection on λ):
 
 ```
-Δ' = sqrt(Q · T · f / λ) − T
+Δ' = √(Q · T · f / λ) − T
 ```
 
-Capacity at impact `L` is the largest USD out whose impact stays within `L`. `ECR = capacity@20% / market cap`. Full detail at `/methodology`.
+Capacity is the largest USD out inside an impact budget. `ECR = capacity@−20% / market cap`.
 
-### Assumptions & limits
+---
 
-- Quote reserve assumed to be 50% of pool reserve when the API exposes only `reserve_in_usd`.
-- CLMM pools approximated as constant product with a 0.5×–1× depth range.
-- Default fee 30 bps when the API does not expose the fee tier.
-- Estimates, not quotes: no MEV, priority fees or cross-venue routing. Not financial advice.
+## Scripts
 
-## Demo dataset
+| Command | |
+|---|---|
+| `npm run dev` | dev server |
+| `npm run build` | production build + type check + lint |
+| `npm test` | 45 tests: simulation, routing, capacity, wallet, receipts |
+| `npm run lint` | ESLint |
 
-Eight fictional Solana tokens with realistic pool structures, so the app runs without a key. Clearly labeled "Demo dataset" in the UI. The Exit Board is a sample board; any mint can be searched for live data when a key is configured.
+---
 
-## Roadmap
+## Limits
 
-- [x] Exit simulator + multi-pool routing + tests
-- [x] Exit Board, token report, impact ladder, exit curve, share card, JSON API
-- [x] Methodology page
-- [x] Wallet connect + SPL balances → personal exit dashboard
-- [x] Onchain memo receipt for shared reports
-- [ ] Blink "Check exit"
+- Estimates, not quotes. No MEV, priority fees or cross-venue routing.
+- Reserves are a snapshot; 50/50 USD split assumed when only total reserve is exposed.
+- Concentrated liquidity is approximated as constant product with a 0.5×–1× depth range.
+- Holder concentration uses the top 40 holders on Solana.
+- Not financial advice.
+
+---
+
+<div align="center">
+<sub>Data by CoinGecko · Built on Solana · MIT</sub>
+</div>
 
 ## License
 
