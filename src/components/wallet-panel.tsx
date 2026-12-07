@@ -4,20 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { GradeChip } from "@/components/grade-chip";
 import { fmtPct, fmtUsd, shortMint } from "@/lib/format";
+import { getSolanaProvider } from "@/lib/solana-window";
 import type { WalletReport } from "@/lib/wallet";
-
-interface SolanaProvider {
-  connect(): Promise<{ publicKey: { toString(): string } }>;
-  disconnect(): Promise<void>;
-  publicKey?: { toString(): string } | null;
-}
-
-declare global {
-  interface Window {
-    phantom?: { solana?: SolanaProvider };
-    solana?: SolanaProvider;
-  }
-}
 
 function Stat({
   label,
@@ -80,7 +68,7 @@ export function WalletPanel() {
   }
 
   async function connect() {
-    const provider = window.phantom?.solana ?? window.solana;
+    const provider = getSolanaProvider();
     if (!provider) {
       setError(
         "No Solana wallet found in this browser. Install Phantom, or load the demo portfolio.",
@@ -96,9 +84,9 @@ export function WalletPanel() {
   }
 
   async function disconnect() {
-    const provider = window.phantom?.solana ?? window.solana;
+    const provider = getSolanaProvider();
     try {
-      await provider?.disconnect();
+      await provider?.disconnect?.();
     } catch {
       // ignore
     }

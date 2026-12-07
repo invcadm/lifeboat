@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
-import {
-  getSimplePrice,
-  getWalletBalances,
-} from "@/lib/coingecko";
+import { getSimplePrice, getWalletBalances } from "@/lib/coingecko";
+import { solanaRpc } from "@/lib/helius";
 import { asArray, asNumber, asObject, asString, atPath } from "@/lib/json";
 import { getTokenSummary } from "@/lib/report";
 import {
@@ -17,25 +15,6 @@ export const runtime = "nodejs";
 
 const WSOL = "So11111111111111111111111111111111111111112";
 const OWNER_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-
-async function rpc<T>(method: string, params: unknown[]): Promise<T> {
-  const url = process.env.HELIUS_RPC_URL;
-  if (!url) throw new Error("HELIUS_RPC_URL is not configured");
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!res.ok) throw new Error(`Solana RPC HTTP ${res.status}`);
-  const json = (await res.json()) as {
-    result?: T;
-    error?: { message?: string };
-  };
-  if (json.error) throw new Error(json.error.message ?? "Solana RPC error");
-  if (json.result === undefined) throw new Error("Empty Solana RPC result");
-  return json.result;
-}
 
 interface WalletBalance {
   mint: string;
@@ -83,8 +62,7 @@ export async function GET(
   try {
     const [balancesRaw, lamports] = await Promise.all([
       getWalletBalances("solana", decoded, { per_page: 100, sort: "value_usd_desc" }),
-      rpc<{ value: number }>("getBalance", [decoded]),
-    ]);
+      solanaRpc<{ value: number }>("getBalance", [decoded]),    ]);
 
     let solPrice = 0;
     try {

@@ -59,6 +59,9 @@ Browser (Next.js App Router)
  ├─ /methodology           Formulas, data sources, limits
  ├─ /api/exit/[mint]       JSON report
  ├─ /api/wallet/[owner]    Wallet holdings + per-position exit assessment
+ ├─ /api/receipt/[mint]    Canonical snapshot + SHA-256 digest + memo
+ ├─ /api/memo/prepare      Recent blockhash for the receipt transaction
+ ├─ /api/memo/verify/[sig] Read a stamped memo back from Solana
  └─ /api/og/exit/[mint]    1200×630 share card (next/og)
 
 lib/
@@ -93,7 +96,8 @@ Data is attributed as **Data by CoinGecko** in the UI and README, per the attrib
 - The entire dataset is **Solana onchain** pool and token data (network id `solana`).
 - **Wallet dashboard** (`/wallet`): connect Phantom (or any injected Solana provider), read SPL + Token-2022 balances over Helius RPC (`getTokenAccountsByOwner`, `getBalance`), then simulate exiting each position into its real pools. Read-only: no signatures, no custody, no transactions.
 - A bundled demo portfolio (`/wallet` → "Try demo portfolio") shows the flow without a wallet.
-- The product is read-only: no custody, no transactions, no program.
+- **Onchain receipt**: the report is canonicalized to deterministic JSON, SHA-256 hashed, and stamped in a Solana Memo transaction (`lifeboat:v1:<mint>:<digest>:<timestamp>`) signed by the user's wallet. The snapshot can be downloaded, and anyone can re-hash it and compare with the memo; `/api/memo/verify/<signature>` reads the memo back from chain. This makes a shared report tamper-evident.
+- The product is read-only: no custody, no transactions beyond the optional memo, no program.
 
 ## Methodology (short)
 
@@ -130,7 +134,7 @@ Eight fictional Solana tokens with realistic pool structures, so the app runs wi
 - [x] Exit Board, token report, impact ladder, exit curve, share card, JSON API
 - [x] Methodology page
 - [x] Wallet connect + SPL balances → personal exit dashboard
-- [ ] Onchain memo receipt for shared reports
+- [x] Onchain memo receipt for shared reports
 - [ ] Blink "Check exit"
 
 ## License

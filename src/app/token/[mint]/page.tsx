@@ -3,6 +3,7 @@ import { CrowdedGauge } from "@/components/crowded-gauge";
 import { ExitCurve } from "@/components/exit-curve";
 import { GradeChip } from "@/components/grade-chip";
 import { ShareButton } from "@/components/share-button";
+import { StampButton } from "@/components/stamp-button";
 import { fmtPct, fmtPrice, fmtUsd, shortMint } from "@/lib/format";
 import { getExitReport } from "@/lib/report";
 import type { ExitReport, Grade } from "@/lib/types";
@@ -264,7 +265,10 @@ export default async function TokenPage({
 
       {/* Actions + assumptions */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <ShareButton />
+        <div className="flex flex-wrap gap-2">
+          <ShareButton />
+          <StampButton mint={token.mint} />
+        </div>
         <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
           Generated {new Date(report.generatedAt).toISOString().slice(0, 16).replace("T", " ")} UTC
         </p>
