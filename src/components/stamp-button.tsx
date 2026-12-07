@@ -34,11 +34,11 @@ export function StampButton({ mint }: { mint: string }) {
     }
 
     try {
-      setState({ kind: "working", step: "Connecting wallet…" });
+      setState({ kind: "working", step: "Connecting…" });
       const resp = await provider.connect();
       const owner = new PublicKey(resp.publicKey.toString());
 
-      setState({ kind: "working", step: "Hashing the report…" });
+      setState({ kind: "working", step: "Hashing…" });
       const [receiptRes, prepRes] = await Promise.all([
         fetch(`/api/receipt/${encodeURIComponent(mint)}`),
         fetch("/api/memo/prepare", { cache: "no-store" }),
@@ -63,7 +63,7 @@ export function StampButton({ mint }: { mint: string }) {
       tx.feePayer = owner;
       tx.recentBlockhash = prep.blockhash;
 
-      setState({ kind: "working", step: "Waiting for your wallet…" });
+      setState({ kind: "working", step: "Signing…" });
       const { signature } = await provider.signAndSendTransaction(tx);
 
       setState({
@@ -100,27 +100,29 @@ export function StampButton({ mint }: { mint: string }) {
         type="button"
         onClick={stamp}
         disabled={busy}
-        className="inline-flex h-10 items-center gap-2 rounded-md border border-line bg-card px-4 font-mono text-xs uppercase tracking-[0.1em] transition-colors hover:border-ink disabled:opacity-60"
+        className="group inline-flex h-10 items-center gap-3 rounded-full border border-ink pl-4 pr-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors duration-500 hover:bg-ink hover:text-paper disabled:opacity-60"
       >
         {busy ? state.step : "Stamp onchain"}
-        <span aria-hidden>{busy ? "…" : "⛓"}</span>
+        <span className="flex size-7 items-center justify-center rounded-full bg-ink/5 transition-all duration-500 group-hover:bg-paper/15">
+          {busy ? "…" : "⛓"}
+        </span>
       </button>
 
       {state.kind === "error" ? (
-        <p className="mt-2 max-w-md font-mono text-[11px] text-signal">
+        <p className="mt-2 max-w-md font-mono text-[10px] tracking-[0.06em] text-ink">
           {state.message}
         </p>
       ) : null}
 
       {state.kind === "done" ? (
-        <div className="mt-3 max-w-xl rounded-md border border-line bg-card px-4 py-3">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-safe">
+        <div className="mt-3 max-w-xl border border-ink bg-card px-4 py-3">
+          <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
             Receipt stamped
           </p>
-          <p className="mt-1 break-all font-mono text-[11px] text-muted">
+          <p className="mt-1 break-all font-mono text-[11px]">
             sha256 {state.digest}
           </p>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px]">
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.08em]">
             <a
               href={`https://solscan.io/tx/${state.signature}`}
               target="_blank"
@@ -135,17 +137,17 @@ export function StampButton({ mint }: { mint: string }) {
               rel="noreferrer"
               className="underline decoration-line underline-offset-4 hover:decoration-ink"
             >
-              Verify via API ↗
+              Verify API ↗
             </a>
             <button
               type="button"
               onClick={downloadSnapshot}
-              className="underline decoration-line underline-offset-4 hover:decoration-ink"
+              className="uppercase underline decoration-line underline-offset-4 hover:decoration-ink"
             >
-              Download snapshot ↓
+              Snapshot ↓
             </button>
           </div>
-          <p className="mt-2 break-all font-mono text-[10px] text-muted/80">
+          <p className="mt-2 break-all font-mono text-[9px] text-muted">
             {state.memo}
           </p>
         </div>

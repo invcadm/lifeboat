@@ -17,7 +17,7 @@ export function CrowdedGauge({
     return (
       <div>
         <div className="flex items-baseline justify-between gap-3">
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
             Crowded exit
           </p>
           <p className="tnum font-mono text-sm text-muted">–</p>
@@ -33,17 +33,11 @@ export function CrowdedGauge({
 
   const finite = Number.isFinite(squeeze);
   const width = finite ? Math.min(100, squeeze * 50) : 100;
-  const color =
-    !finite || squeeze > 2
-      ? "bg-signal"
-      : squeeze > 1
-        ? "bg-amber"
-        : "bg-safe";
 
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
           Crowded exit
         </p>
         <p className="tnum font-mono text-sm">
@@ -51,20 +45,25 @@ export function CrowdedGauge({
         </p>
       </div>
 
-      <div className="relative mt-3 h-2.5 w-full overflow-hidden rounded-full bg-line/70">
-        <div className={`h-full rounded-full ${color}`} style={{ width: `${width}%` }} />
-        <div className="absolute inset-y-0 left-1/2 w-px bg-ink/60" title="Queue = capacity" />
+      <div className="relative mt-3 h-2.5 w-full overflow-hidden border border-ink bg-card">
+        <div className="h-full bg-ink" style={{ width: `${width}%` }} />
+        <div
+          className="absolute inset-y-0 left-1/2 w-px bg-paper mix-blend-difference"
+          title="Queue = capacity"
+        />
       </div>
-      <div className="mt-1 flex justify-between font-mono text-[10px] text-muted">
+      <div className="mt-1 flex justify-between font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
         <span>empty lane</span>
         <span>1× = oversubscribed</span>
       </div>
 
       <p className="mt-4 text-[13px] leading-relaxed text-muted">
-        Top-10 holders own <span className="tnum text-ink">{fmtPct(top10Pct / 100, 0)}</span>{" "}
-        of supply. Their exit queue is{" "}
+        Top-10 holders own{" "}
+        <span className="tnum text-ink">{fmtPct(top10Pct / 100, 0)}</span> of
+        supply. Their exit queue is{" "}
         <span className="tnum text-ink">{fmtUsd(queueUsd)}</span> against{" "}
-        <span className="tnum text-ink">{fmtUsd(capacity20)}</span> of capacity at −20%.
+        <span className="tnum text-ink">{fmtUsd(capacity20)}</span> of capacity at
+        −20%.
       </p>
 
       <p className="mt-3 text-[13px] font-medium">

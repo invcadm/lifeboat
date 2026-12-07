@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { NavLinks } from "@/components/nav-links";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const instrument = Instrument_Serif({
+  variable: "--font-instrument",
+  weight: "400",
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+});
 
 export const metadata: Metadata = {
   title: {
@@ -20,50 +27,53 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        <div className="flex min-h-screen flex-col">
-          <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur">
-            <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-5">
-              <Link
-                href="/"
-                className="flex items-center gap-2.5 font-mono text-sm font-semibold tracking-[0.18em]"
-              >
-                <span className="inline-block size-2 rounded-full bg-signal" />
-                LIFEBOAT
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} ${instrument.variable}`}
+      >
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[90] focus:bg-ink focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-paper"
+        >
+          Skip to content
+        </a>
+
+        <div className="flex min-h-dvh flex-col">
+          <header className="sticky top-0 z-40 border-b border-ink bg-paper/90 backdrop-blur-md">
+            <div className="mx-auto flex h-14 w-full max-w-[1400px] items-center justify-between px-5 lg:px-8">
+              <Link href="/" className="group flex items-center gap-3">
+                <span className="relative flex size-3 items-center justify-center">
+                  <span className="absolute inset-0 bg-ink transition-transform duration-500 group-hover:rotate-45" />
+                  <span className="relative size-1 bg-paper" />
+                </span>
+                <span className="font-mono text-[13px] font-semibold tracking-[0.24em]">
+                  LIFEBOAT
+                </span>
               </Link>
-              <nav className="flex items-center gap-5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
-                <Link href="/" className="transition-colors hover:text-ink">
-                  Exit board
-                </Link>
-                <Link href="/wallet" className="transition-colors hover:text-ink">
-                  Wallet
-                </Link>
-                <Link
-                  href="/methodology"
-                  className="transition-colors hover:text-ink"
-                >
-                  Methodology
-                </Link>
-                <a
-                  href="https://www.coingecko.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hidden transition-colors hover:text-ink sm:inline"
-                >
-                  Data by CoinGecko
-                </a>
-              </nav>
+              <NavLinks />
             </div>
           </header>
 
-          <main className="flex-1">{children}</main>
+          <main id="main" className="flex-1">
+            {children}
+          </main>
 
-          <footer className="border-t border-line">
-            <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-5 py-6 font-mono text-[11px] uppercase tracking-[0.12em] text-muted sm:flex-row sm:items-center sm:justify-between">
-              <p>Lifeboat · Long Tail hackathon</p>
-              <p>
-                Data by CoinGecko · Built on Solana
-              </p>
+          <footer className="border-t border-ink">
+            <div className="mx-auto w-full max-w-[1400px] px-5 lg:px-8">
+              <div className="flex flex-col justify-between gap-6 py-10 md:flex-row md:items-end">
+                <div>
+                  <p className="serif text-3xl leading-none tracking-[-0.02em]">
+                    Market cap is a rumor.
+                  </p>
+                  <p className="serif text-3xl italic leading-none tracking-[-0.02em]">
+                    Exit capacity is the truth.
+                  </p>
+                </div>
+                <div className="flex flex-col items-start gap-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted md:items-end">
+                  <span>Lifeboat · Long Tail hackathon</span>
+                  <span>Data by CoinGecko · Built on Solana</span>
+                  <span>Estimates, not quotes · Not financial advice</span>
+                </div>
+              </div>
             </div>
           </footer>
         </div>

@@ -17,12 +17,7 @@ export async function GET(
   }
 
   const { token, capacity, ecr, grade } = report;
-  const gradeColor =
-    grade === "A" || grade === "B"
-      ? "#1D6B45"
-      : grade === "C"
-        ? "#B4770E"
-        : "#D93F27";
+  const strong = grade === "A" || grade === "B";
 
   return new ImageResponse(
     (
@@ -33,18 +28,18 @@ export async function GET(
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#F4F1EA",
-          color: "#12140F",
+          background: "#0A0A09",
+          color: "#F5F4EF",
           padding: "52px 64px",
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", alignItems: "center", fontSize: 22, letterSpacing: 6 }}>
-            <div style={{ width: 12, height: 12, borderRadius: 99, background: "#D93F27", marginRight: 12 }} />
-            LIFEBOAT
+            <div style={{ width: 12, height: 12, borderRadius: 99, background: "#F5F4EF", marginRight: 12 }} />
+            <div>LIFEBOAT</div>
           </div>
-          <div style={{ fontSize: 16, letterSpacing: 4, color: "#6E7269" }}>
+          <div style={{ display: "flex", fontSize: 15, letterSpacing: 4, color: "#F5F4EF99" }}>
             EXIT CAPACITY REPORT
           </div>
         </div>
@@ -52,13 +47,13 @@ export async function GET(
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", alignItems: "baseline", fontSize: 34 }}>
             <div style={{ fontWeight: 700 }}>{token.symbol}</div>
-            <div style={{ marginLeft: 16, fontSize: 24, color: "#6E7269" }}>{token.name}</div>
+            <div style={{ marginLeft: 16, fontSize: 22, color: "#F5F4EF80" }}>{token.name}</div>
           </div>
-          <div style={{ marginTop: 18, fontSize: 18, letterSpacing: 3, color: "#6E7269" }}>
+          <div style={{ display: "flex", marginTop: 20, fontSize: 16, letterSpacing: 3, color: "#F5F4EF80" }}>
             EXITABLE BEFORE −20% IMPACT
           </div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ fontSize: 110, fontWeight: 700, letterSpacing: -4 }}>
+            <div style={{ display: "flex", fontSize: 104, fontWeight: 700, letterSpacing: -4 }}>
               {fmtUsd(capacity.at20Pct)}
             </div>
             <div
@@ -66,19 +61,19 @@ export async function GET(
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                width: 96,
-                height: 96,
-                borderRadius: 99,
-                border: `3px solid ${gradeColor}`,
-                color: gradeColor,
-                fontSize: 48,
+                width: 92,
+                height: 92,
+                border: "2px solid #F5F4EF",
+                background: strong ? "#F5F4EF" : "transparent",
+                color: strong ? "#0A0A09" : "#F5F4EF",
+                fontSize: 46,
                 fontWeight: 700,
               }}
             >
               {grade}
             </div>
           </div>
-          <div style={{ display: "flex", marginTop: 8, fontSize: 24, color: "#6E7269" }}>
+          <div style={{ display: "flex", marginTop: 10, fontSize: 22, color: "#F5F4EF99" }}>
             <div>ECR&nbsp;</div>
             <div>{fmtPct(ecr, 1)}</div>
             <div>&nbsp;of a&nbsp;</div>
@@ -91,11 +86,11 @@ export async function GET(
           style={{
             display: "flex",
             justifyContent: "space-between",
-            borderTop: "1px solid #DCD6C9",
+            borderTop: "1px solid #F5F4EF33",
             paddingTop: 20,
-            fontSize: 16,
+            fontSize: 14,
             letterSpacing: 2,
-            color: "#6E7269",
+            color: "#F5F4EF80",
           }}
         >
           <div>MARKET CAP IS A RUMOR. EXIT CAPACITY IS THE TRUTH.</div>

@@ -6,6 +6,10 @@ A Solana holder sees a $40M market cap on every site. Lifeboat asks a different 
 
 Built for the **Long Tail** hackathon (Coingecko API × Superteam, Solana), Analytics, Data & Media track.
 
+![Exit board](docs/exit-board.png)
+![Token exit report](docs/token-report.png)
+![Wallet exit check](docs/wallet.png)
+
 ---
 
 ## What it does

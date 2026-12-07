@@ -24,9 +24,9 @@ interface TooltipEntry {
 
 function ChartTooltip({ active, payload }: TooltipEntry) {
   if (!active || !payload?.length) return null;
-  const p: Point = payload[0].payload;
+  const p = payload[0].payload;
   return (
-    <div className="rounded-md border border-line bg-card px-3 py-2 font-mono text-[11px] shadow-sm">
+    <div className="border border-ink bg-card px-3 py-2 font-mono text-[11px]">
       <div className="tnum">Exit {fmtUsd(p.usdOut)}</div>
       <div className="text-muted">
         Impact −{p.impactPct.toFixed(1)}% · avg {fmtPrice(p.avgPriceUsd)}
@@ -42,37 +42,48 @@ export function ExitCurve({ data }: { data: Point[] }) {
         <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 4, left: 0 }}>
           <defs>
             <linearGradient id="exitFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--signal)" stopOpacity={0.28} />
-              <stop offset="100%" stopColor="var(--signal)" stopOpacity={0.02} />
+              <stop offset="0%" stopColor="#0a0a09" stopOpacity={0.2} />
+              <stop offset="100%" stopColor="#0a0a09" stopOpacity={0.01} />
             </linearGradient>
           </defs>
-          <CartesianGrid stroke="var(--line)" strokeDasharray="2 4" vertical={false} />
+          <CartesianGrid stroke="var(--line)" strokeDasharray="2 5" vertical={false} />
           <XAxis
             dataKey="usdOut"
             type="number"
             tickFormatter={(v: number) => fmtUsd(v)}
-            tick={{ fontSize: 10, fontFamily: "var(--font-geist-mono)", fill: "var(--muted)" }}
-            axisLine={{ stroke: "var(--line)" }}
-            tickLine={false}
-            minTickGap={36}
+            tick={{
+              fontSize: 9,
+              fontFamily: "var(--font-geist-mono)",
+              fill: "var(--muted)",
+            }}
+            axisLine={{ stroke: "var(--ink)" }}
+            tickLine={{ stroke: "var(--ink)" }}
+            minTickGap={40}
           />
           <YAxis
             dataKey="impactPct"
             tickFormatter={(v: number) => `−${v}%`}
-            tick={{ fontSize: 10, fontFamily: "var(--font-geist-mono)", fill: "var(--muted)" }}
+            tick={{
+              fontSize: 9,
+              fontFamily: "var(--font-geist-mono)",
+              fill: "var(--muted)",
+            }}
             axisLine={false}
             tickLine={false}
-            width={48}
+            width={44}
           />
-          <Tooltip content={<ChartTooltip />} cursor={{ stroke: "var(--ink)", strokeDasharray: "3 3" }} />
+          <Tooltip
+            content={<ChartTooltip />}
+            cursor={{ stroke: "var(--ink)", strokeDasharray: "3 3" }}
+          />
           <Area
             type="monotone"
             dataKey="impactPct"
-            stroke="var(--signal)"
+            stroke="var(--ink)"
             strokeWidth={2}
             fill="url(#exitFill)"
             dot={false}
-            activeDot={{ r: 3, fill: "var(--signal)" }}
+            activeDot={{ r: 3, fill: "var(--ink)" }}
           />
         </AreaChart>
       </ResponsiveContainer>

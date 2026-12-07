@@ -20,10 +20,12 @@ export function ShareButton({ url }: { url?: string }) {
     <button
       type="button"
       onClick={copy}
-      className="inline-flex h-10 items-center gap-2 rounded-md border border-line bg-card px-4 font-mono text-xs uppercase tracking-[0.1em] transition-colors hover:border-ink"
+      className="group inline-flex h-10 items-center gap-3 rounded-full border border-ink pl-4 pr-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors duration-500 hover:bg-ink hover:text-paper"
     >
       {copied ? "Copied" : "Share report"}
-      <span aria-hidden>{copied ? "✓" : "↗"}</span>
+      <span className="flex size-7 items-center justify-center rounded-full bg-ink/5 transition-all duration-500 group-hover:bg-paper/15 group-hover:translate-x-0.5">
+        {copied ? "✓" : "↗"}
+      </span>
     </button>
   );
 }

@@ -32,25 +32,39 @@ export function SearchBox({
 
   return (
     <form onSubmit={go} className="w-full">
-      <div className="flex items-stretch gap-2">
+      <div className="flex items-stretch border border-ink bg-card transition-shadow duration-500 focus-within:shadow-[6px_6px_0_var(--ink)]">
+        <span
+          aria-hidden
+          className="hidden items-center pl-4 font-mono text-sm text-muted sm:flex"
+        >
+          ⌕
+        </span>
         <input
           value={value}
           onChange={(e) => {
             setValue(e.target.value);
             setHint(null);
           }}
-          placeholder="Paste a Solana mint address or try DEMO"
+          placeholder="Paste a Solana mint, or try DEMO"
           spellCheck={false}
-          className="h-12 min-w-0 flex-1 rounded-md border border-line bg-card px-4 font-mono text-sm outline-none transition-colors placeholder:text-muted/70 focus:border-ink"
+          aria-label="Solana token mint or symbol"
+          className="h-12 min-w-0 flex-1 bg-transparent px-4 font-mono text-sm outline-none placeholder:text-muted/70"
         />
         <button
           type="submit"
-          className="h-12 shrink-0 rounded-md bg-ink px-5 font-mono text-xs uppercase tracking-[0.12em] text-paper transition-opacity hover:opacity-85"
+          className="group m-0 flex shrink-0 items-center gap-3 bg-ink px-4 font-mono text-[10px] uppercase tracking-[0.14em] text-paper transition-opacity duration-300 hover:opacity-85 sm:px-5"
         >
           Check exit
+          <span className="flex size-6 items-center justify-center rounded-full bg-paper/10 transition-transform duration-500 group-hover:translate-x-0.5">
+            →
+          </span>
         </button>
       </div>
-      {hint ? <p className="mt-2 font-mono text-[11px] text-signal">{hint}</p> : null}
+      {hint ? (
+        <p className="mt-2 font-mono text-[10px] tracking-[0.08em] text-ink">
+          {hint}
+        </p>
+      ) : null}
     </form>
   );
 }
