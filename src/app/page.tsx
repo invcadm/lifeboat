@@ -83,11 +83,9 @@ export default function Home() {
               Sorted by Exit Capacity Ratio. Higher is safer to hold.
             </p>
           </div>
-          {demo ? (
-            <span className="rounded-full border border-line bg-card px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-              Demo dataset
-            </span>
-          ) : null}
+          <span className="rounded-full border border-line bg-card px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+            {demo ? "Demo dataset" : "Sample board · search any mint"}
+          </span>
         </div>
 
         <div className="overflow-x-auto rounded-lg border border-line bg-card">
