@@ -2,43 +2,53 @@
 
 import { useEffect, useRef } from "react";
 
-/** Hairline scroll progress pinned to the bottom of the sticky header. */
+/**
+ * Top progress hairline. Writes a single transform per frame; never reads
+ * layout inside the rAF callback beyond the cached scroll height.
+ */
 export function ScrollProgress() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const el = ref.current;
-      if (!el) return;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    let max = 1;
+
+    const measure = () => {
+      max = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+    };
+
+    const paint = () => {
+      raf = 0;
+      const p = Math.min(1, Math.max(0, window.scrollY / max));
       el.style.transform = `scaleX(${p.toFixed(4)})`;
     };
+
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (!raf) raf = requestAnimationFrame(paint);
     };
-    update();
+
+    measure();
+    paint();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", measure, { passive: true });
     return () => {
+      if (raf) cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("resize", measure);
     };
   }, []);
 
   return (
     <div
       aria-hidden
-      className="absolute inset-x-0 bottom-0 h-px overflow-hidden"
-    >
-      <div
-        ref={ref}
-        className="h-full w-full origin-left bg-ink"
-        style={{ transform: "scaleX(0)" }}
-      />
-    </div>
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-ink"
+      ref={ref}
+      style={{ transform: "scaleX(0)" }}
+    />
   );
 }

@@ -9,10 +9,11 @@ const links = [
   { href: "/methodology", label: "Methodology" },
 ];
 
+/** Link row only; the owning element supplies the nav landmark. */
 export function NavLinks() {
   const pathname = usePathname();
   return (
-    <nav className="flex items-center gap-4 font-mono text-[10px] uppercase tracking-[0.16em] sm:gap-6">
+    <div className="flex items-center gap-1">
       {links.map((link) => {
         const active =
           link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
@@ -20,19 +21,17 @@ export function NavLinks() {
           <Link
             key={link.href}
             href={link.href}
-            className={`relative py-1 transition-colors duration-300 ${
-              active ? "text-ink" : "text-muted hover:text-ink"
+            aria-current={active ? "page" : undefined}
+            className={`relative rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors duration-300 ${
+              active
+                ? "bg-ink text-paper"
+                : "text-muted hover:text-ink"
             }`}
           >
             {link.label}
-            <span
-              className={`absolute -bottom-0.5 left-0 h-px bg-ink transition-all duration-500 ${
-                active ? "w-full" : "w-0"
-              }`}
-            />
           </Link>
         );
       })}
-    </nav>
+    </div>
   );
 }
