@@ -61,7 +61,7 @@ export function FlowDiagram({ tone = "light" }: { tone?: "light" | "dark" }) {
                   transitionDelay: `${i * 90}ms`,
                 }}
               />
-              {on ? (
+              {on && i % 2 === 0 ? (
                 <path
                   d={d}
                   fill="none"
@@ -70,7 +70,7 @@ export function FlowDiagram({ tone = "light" }: { tone?: "light" | "dark" }) {
                   strokeLinecap="round"
                   pathLength={1}
                   className="flow-dash"
-                  style={{ animationDelay: `${i * -0.32}s` }}
+                  style={{ animationDelay: `${i * -0.42}s` }}
                 />
               ) : null}
             </g>
