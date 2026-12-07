@@ -34,6 +34,8 @@ export interface TokenSummary {
   marketCapUsd: number;
   fdvUsd: number;
   top10HolderPct: number;
+  /** False when the data source did not return holder concentration. */
+  top10HolderKnown?: boolean;
   pools: PoolInput[];
   holderCount?: number;
   imageUrl?: string;
@@ -56,6 +58,7 @@ export interface ExitReport {
   ecrRange: [number, number];
   crowdedExit: {
     top10HolderPct: number;
+    top10Known: boolean;
     queueUsd: number;
     squeeze: number;
   };

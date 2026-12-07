@@ -5,12 +5,32 @@ export function CrowdedGauge({
   queueUsd,
   capacity20,
   top10Pct,
+  known = true,
 }: {
   squeeze: number;
   queueUsd: number;
   capacity20: number;
   top10Pct: number;
+  known?: boolean;
 }) {
+  if (!known) {
+    return (
+      <div>
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+            Crowded exit
+          </p>
+          <p className="tnum font-mono text-sm text-muted">–</p>
+        </div>
+        <p className="mt-4 text-[13px] leading-relaxed text-muted">
+          Holder concentration was not returned by the data source, so this
+          gauge is hidden instead of being shown as safe. Exit capacity above is
+          unaffected.
+        </p>
+      </div>
+    );
+  }
+
   const finite = Number.isFinite(squeeze);
   const width = finite ? Math.min(100, squeeze * 50) : 100;
   const color =

@@ -20,7 +20,12 @@ export interface ReceiptSnapshot {
   };
   ecr: number;
   grade: string;
-  crowded: { top10HolderPct: number; queueUsd: number; squeeze: number };
+  crowded: {
+    top10HolderPct: number;
+    top10Known: boolean;
+    queueUsd: number;
+    squeeze: number;
+  };
   pools: Array<{
     id: string;
     dex: string;
@@ -66,6 +71,7 @@ export function snapshotFromReport(report: ExitReport): ReceiptSnapshot {
     grade: report.grade,
     crowded: {
       top10HolderPct: ratio(crowdedExit.top10HolderPct),
+      top10Known: crowdedExit.top10Known,
       queueUsd: usd(crowdedExit.queueUsd),
       squeeze: Number.isFinite(crowdedExit.squeeze)
         ? Number(crowdedExit.squeeze.toPrecision(8))
@@ -84,13 +90,20 @@ export function snapshotFromReport(report: ExitReport): ReceiptSnapshot {
 
 /** Deterministic JSON: object keys sorted at every depth. */
 export function canonicalize(value: unknown): string {
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map(canonicalize).join(",")}]`;
-  const obj = value as Record<string, unknown>;
-  return `{${Object.keys(obj)
-    .sort()
-    .map((k) => `${JSON.stringify(k)}:${canonicalize(obj[k])}`)
-    .join(",")}}`;
+  if (Array.isArray(value)) {
+    // Match JSON.stringify: undefined array slots become null.
+    return `[${value.map((v) => canonicalize(v === undefined ? null : v)).join(",")}]`;
+  }
+  if (value !== null && typeof value === "object") {
+    const obj = value as Record<string, unknown>;
+    // Match JSON.stringify: keys holding undefined are omitted entirely.
+    return `{${Object.keys(obj)
+      .sort()
+      .filter((k) => obj[k] !== undefined)
+      .map((k) => `${JSON.stringify(k)}:${canonicalize(obj[k])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
 }
 
 export async function sha256Hex(text: string): Promise<string> {

@@ -65,7 +65,6 @@ function top10FromHolders(raw: unknown): number | undefined {
   if (!Array.isArray(holders)) return undefined;
 
   const pcts = holders
-    .slice(0, 10)
     .map((h) =>
       asNumber(
         asObject(h).percentage ??
@@ -74,7 +73,9 @@ function top10FromHolders(raw: unknown): number | undefined {
         NaN,
       ),
     )
-    .filter((n) => Number.isFinite(n));
+    .filter((n) => Number.isFinite(n))
+    .sort((a, b) => b - a)
+    .slice(0, 10);
   if (pcts.length === 0) return undefined;
   return Math.min(100, pcts.reduce((a, b) => a + b, 0));
 }
@@ -90,22 +91,32 @@ async function loadFromApi(mint: string): Promise<TokenSummary> {
   const address = asString(attr.address, mint);
   const price = asNumber(attr.price_usd);
 
+  const seenPools = new Set<string>();
   const pools = asArray(atPath(poolsRaw, ["data"]))
     .map((p) => toPoolInput(p, address, price))
-    .filter((p) => p.quoteReserveUsd > 0 && p.tokenReserve > 0)
+    .filter((p) => {
+      if (p.quoteReserveUsd <= 0 || p.tokenReserve <= 0 || seenPools.has(p.id)) {
+        return false;
+      }
+      seenPools.add(p.id);
+      return true;
+    })
     .sort((a, b) => b.quoteReserveUsd - a.quoteReserveUsd)
     .slice(0, 5);
 
-  const top10 = holdersRaw ? (top10FromHolders(holdersRaw) ?? 0) : 0;
+  const top10Pct = holdersRaw ? top10FromHolders(holdersRaw) : undefined;
+  // The assumption list promises an FDV fallback when circulating cap is absent.
+  const marketCap = asNumber(attr.market_cap_usd) || asNumber(attr.fdv_usd);
 
   return {
     mint: address,
     symbol: asString(attr.symbol, "TOKEN").toUpperCase(),
     name: asString(attr.name, "Token"),
     priceUsd: price,
-    marketCapUsd: asNumber(attr.market_cap_usd),
-    fdvUsd: asNumber(attr.fdv_usd) || asNumber(attr.market_cap_usd),
-    top10HolderPct: top10,
+    marketCapUsd: marketCap,
+    fdvUsd: asNumber(attr.fdv_usd) || marketCap,
+    top10HolderPct: top10Pct ?? 0,
+    top10HolderKnown: top10Pct !== undefined,
     holderCount: asNumber(atPath(attr, ["holders", "count"])) || undefined,
     imageUrl: asString(attr.image_url) || undefined,
     pools,
@@ -141,7 +152,6 @@ export function buildReport(token: TokenSummary): ExitReport {
 
   const ecrBase = ecr(cap20, token.marketCapUsd);
   const crowd = crowdedExit(token.top10HolderPct, token.marketCapUsd, cap20);
-
   // Pool share of the 20%-impact capacity, from the optimal allocation.
   const at20 = capacityPointAtImpact(pools, 0.2);
   const alloc = new Map<string, number>();
@@ -174,7 +184,10 @@ export function buildReport(token: TokenSummary): ExitReport {
       ecr(cap20Pess, token.marketCapUsd),
       ecr(cap20Opt, token.marketCapUsd),
     ],
-    crowdedExit: crowd,
+    crowdedExit: {
+      ...crowd,
+      top10Known: token.top10HolderKnown !== false,
+    },
     grade: gradeFor(ecrBase, crowd.squeeze),
     curve: buildCurve(pools),
     poolTable,
@@ -185,6 +198,7 @@ export function buildReport(token: TokenSummary): ExitReport {
       "Default fee 30 bps where the API does not expose the pool fee tier.",
       "Exit capacity is an estimate, not a quote: no MEV, priority fees or routing beyond these pools.",
       "Top-10 holder share comes from CoinGecko (top 40 holders max on Solana).",
+      "When holder concentration is unavailable, the crowded-exit gauge is hidden rather than shown as safe.",
       "ECR uses circulating market cap; falls back to FDV when circulating cap is unavailable.",
     ],
   };

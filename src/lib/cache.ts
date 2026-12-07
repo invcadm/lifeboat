@@ -17,10 +17,21 @@ export class TtlCache {
     return Date.now();
   }
 
+  /** Keep Map iteration order equal to least-recently-used order. */
+  private touch(key: string, entry: Entry<unknown>) {
+    this.store.delete(key);
+    this.store.set(key, entry);
+  }
+
   get<T>(key: string): T | undefined {
     const e = this.store.get(key) as Entry<T> | undefined;
     if (!e) return undefined;
-    if (e.expiresAt > this.now()) return e.value;
+    if (e.expiresAt > this.now()) {
+      this.touch(key, e);
+      return e.value;
+    }
+    // Past the stale window: reclaim the entry instead of keeping dead memory.
+    if (e.staleUntil <= this.now()) this.store.delete(key);
     return undefined;
   }
 
@@ -28,15 +39,20 @@ export class TtlCache {
   getStale<T>(key: string): T | undefined {
     const e = this.store.get(key) as Entry<T> | undefined;
     if (!e) return undefined;
-    if (e.staleUntil > this.now()) return e.value;
+    if (e.staleUntil > this.now()) {
+      this.touch(key, e);
+      return e.value;
+    }
     this.store.delete(key);
     return undefined;
   }
 
   set<T>(key: string, value: T, ttlMs: number, staleMs = ttlMs * 5): void {
+    // Re-insert so an update refreshes recency and never evicts a different key.
+    this.store.delete(key);
     if (this.store.size >= this.maxEntries) {
-      const first = this.store.keys().next().value;
-      if (first !== undefined) this.store.delete(first);
+      const oldest = this.store.keys().next().value;
+      if (oldest !== undefined) this.store.delete(oldest);
     }
     this.store.set(key, {
       value,
@@ -58,7 +74,11 @@ export class TtlCache {
 
     const p = (async () => {
       try {
-        const value = await fn();
+        // Defer fn by one microtask so `inflight` is populated before this
+        // promise can settle. Otherwise a synchronously-throwing fn would run
+        // its finally-delete first, then the rejected promise would be stored
+        // in the map forever and poison every later call for this key.
+        const value = await Promise.resolve().then(fn);
         this.set(key, value, ttlMs);
         return value;
       } catch (err) {

@@ -8,7 +8,17 @@ export async function GET(
   const { mint } = await params;
   try {
     const report = await getExitReport(decodeURIComponent(mint));
-    return NextResponse.json(report, {
+    // JSON has no Infinity: be explicit instead of letting stringify emit null.
+    const payload = {
+      ...report,
+      crowdedExit: {
+        ...report.crowdedExit,
+        squeeze: Number.isFinite(report.crowdedExit.squeeze)
+          ? report.crowdedExit.squeeze
+          : null,
+      },
+    };
+    return NextResponse.json(payload, {
       headers: { "cache-control": "public, s-maxage=60, stale-while-revalidate=300" },
     });
   } catch {

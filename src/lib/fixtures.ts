@@ -57,7 +57,7 @@ export const fixtureTokens: FixtureToken[] = [
     ],
   },
   {
-    mint: "Bq7Yd3Xw9Ln5Rf1Km8Tz4Vp6Hs2Jc0GaUeWnQoMiKrD5",
+    mint: "Bq7Yd3Xw9Ln5Rf1Km8Tz4Vp6Hs2JcZGaUeWnQoMiKrD5",
     symbol: "PYTHX",
     name: "Oracle Cat",
     priceUsd: 0.45,
@@ -72,7 +72,7 @@ export const fixtureTokens: FixtureToken[] = [
     ],
   },
   {
-    mint: "Fz6Hk1Qw8Rn3Tv5Xc2Lm9Yb4Jd7Sp0GaUeWiQoMKrN8",
+    mint: "Fz6Hk1Qw8Rn3Tv5Xc2Lm9Yb4Jd7SpZGaUeWiQoMKrN8",
     symbol: "RUGGY",
     name: "Ruggy McRugface",
     priceUsd: 0.0005,
@@ -85,7 +85,7 @@ export const fixtureTokens: FixtureToken[] = [
     ],
   },
   {
-    mint: "Hk2Jd7Xq4Ln9Rf6Tz1Vp8Km3Yw5Sb0GaUeQoNiMrC4",
+    mint: "Hk2Jd7Xq4Ln9Rf6Tz1Vp8Km3Yw5SbZGaUeQoNiMrC4",
     symbol: "STBL",
     name: "StableDawg",
     priceUsd: 1.0,
@@ -100,7 +100,7 @@ export const fixtureTokens: FixtureToken[] = [
     ],
   },
   {
-    mint: "Jw5Kd2Xq8Ln4Rf7Tz0Vp9Km6Yw1Sb3GaUeQoNiMrC7",
+    mint: "Jw5Kd2Xq8Ln4Rf7TzZVp9Km6Yw1Sb3GaUeQoNiMrC7",
     symbol: "WIF2",
     name: "DogWifHat2",
     priceUsd: 0.02,
@@ -114,7 +114,7 @@ export const fixtureTokens: FixtureToken[] = [
     ],
   },
   {
-    mint: "Lq8Md3Xw7Ln2Rf5Tz9Vp1Km4Yw6Sb0GaUeQoNiMrC1",
+    mint: "Lq8Md3Xw7Ln2Rf5Tz9Vp1Km4Yw6SbZGaUeQoNiMrC1",
     symbol: "TINY",
     name: "TinyCap",
     priceUsd: 0.00001,

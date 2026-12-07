@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   allocateTokens,
+  buildCurve,
   capacityAtImpact,
+  crowdedExit,
   ecr,
   gradeFor,
   portfolioSpotPrice,
@@ -98,6 +100,130 @@ describe("capacityAtImpact", () => {
     const base = capacityAtImpact(clmmPools, 0.2);
     const pess = capacityAtImpact(withQuoteScale(clmmPools, 0.5), 0.2);
     expect(pess).toBeLessThan(base);
+  });
+});
+
+describe("degenerate inputs", () => {
+  it("ignores pools without usable reserves when pricing", () => {
+    const valid = pool();
+    expect(
+      portfolioSpotPrice([valid, pool({ id: "neg", quoteReserveUsd: -1_000_000 })]),
+    ).toBeCloseTo(spotPrice(valid), 12);
+    expect(
+      portfolioSpotPrice([valid, pool({ id: "zeroT", tokenReserve: 0 })]),
+    ).toBeCloseTo(spotPrice(valid), 12);
+    expect(portfolioSpotPrice([pool({ quoteReserveUsd: 0 })])).toBe(0);
+    expect(spotPrice(pool({ quoteReserveUsd: -5 }))).toBe(0);
+  });
+
+  it("does not propagate NaN from a bad pool", () => {
+    const sale = simulateSale([pool({ quoteReserveUsd: NaN })], 1_000);
+    expect(sale.impact).toBe(0);
+    expect(sale.usdOut).toBe(0);
+    expect(sale.avgPrice).toBe(0);
+  });
+
+  it("rejects non-finite sale sizes", () => {
+    expect(simulateSale([pool()], Infinity)).toEqual({
+      tokensIn: 0,
+      usdOut: 0,
+      avgPrice: 0,
+      impact: 0,
+    });
+    expect(allocateTokens([pool()], NaN)).toEqual([]);
+    expect(allocateTokens([], 1_000)).toEqual([]);
+  });
+
+  it("handles fee extremes without NaN", () => {
+    for (const feeBps of [0, 100, 10_000, 20_000, NaN]) {
+      const sale = simulateSale([pool({ feeBps })], 1_000_000);
+      expect(Number.isFinite(sale.usdOut)).toBe(true);
+      expect(sale.usdOut).toBeGreaterThanOrEqual(0);
+      expect(Number.isFinite(sale.impact)).toBe(true);
+      expect(sale.impact).toBeGreaterThanOrEqual(0);
+      expect(sale.impact).toBeLessThanOrEqual(1);
+    }
+    expect(simulateSale([pool({ feeBps: 10_000 })], 1_000_000).usdOut).toBe(0);
+    // A negative fee is nonsense; it must not pay the seller more than no fee.
+    expect(simulateSale([pool({ feeBps: -100 })], 1_000_000).usdOut).toBe(
+      simulateSale([pool({ feeBps: 0 })], 1_000_000).usdOut,
+    );
+    const alloc = allocateTokens([pool({ feeBps: NaN })], 1_000);
+    expect(alloc.every((a) => Number.isFinite(a.tokensIn) && Number.isFinite(a.usdOut))).toBe(true);
+  });
+});
+
+describe("allocation invariants", () => {
+  const pools = [
+    pool(),
+    pool({ id: "p2", quoteReserveUsd: 800_000, tokenReserve: 200_000_000 }),
+  ];
+
+  it("conserves the requested token amount", () => {
+    for (const total of [1, 1_000, 5_000_000, 5_000_000_000]) {
+      const alloc = allocateTokens(pools, total);
+      expect(alloc.reduce((s, a) => s + a.tokensIn, 0)).toBeCloseTo(total, 6);
+    }
+  });
+
+  it("never returns more USD than the pools hold", () => {
+    const reserve = pools.reduce((s, p) => s + p.quoteReserveUsd, 0);
+    for (const total of [5_000_000, 1e12, 1e18]) {
+      const sale = simulateSale(pools, total);
+      expect(sale.usdOut).toBeLessThanOrEqual(reserve + 1e-6);
+      expect(sale.impact).toBeLessThanOrEqual(1);
+    }
+    expect(capacityAtImpact(pools, 1)).toBeLessThanOrEqual(reserve + 1e-6);
+  });
+});
+
+describe("buildCurve", () => {
+  it("returns no points without usable pools", () => {
+    expect(buildCurve([])).toEqual([]);
+    expect(buildCurve([pool({ quoteReserveUsd: 0 })])).toEqual([]);
+    expect(buildCurve([pool({ tokenReserve: 0 })])).toEqual([]);
+  });
+
+  it("is monotone and bounded by the pool reserve", () => {
+    const curve = buildCurve([pool()], 10);
+    expect(curve).toHaveLength(10);
+    for (let i = 1; i < curve.length; i++) {
+      expect(curve[i].impactPct).toBeGreaterThanOrEqual(curve[i - 1].impactPct);
+      expect(curve[i].usdOut).toBeGreaterThanOrEqual(curve[i - 1].usdOut);
+    }
+    expect(curve[curve.length - 1].usdOut).toBeLessThanOrEqual(1_000_000);
+  });
+});
+
+describe("capacity edge cases", () => {
+  it("returns zero for non-positive impact budgets", () => {
+    expect(capacityAtImpact([pool()], 0)).toBe(0);
+    expect(capacityAtImpact([pool()], -0.2)).toBe(0);
+  });
+
+  it("stays monotone for a shallow pool", () => {
+    const shallow = [pool({ quoteReserveUsd: 1_000, tokenReserve: 1_000_000 })];
+    const [c5, c10, c20, c35] = [0.05, 0.1, 0.2, 0.35].map((f) =>
+      capacityAtImpact(shallow, f),
+    );
+    expect(c5).toBeLessThanOrEqual(c10);
+    expect(c10).toBeLessThanOrEqual(c20);
+    expect(c20).toBeLessThanOrEqual(c35);
+    expect(c35).toBeGreaterThan(0);
+  });
+});
+
+describe("crowdedExit", () => {
+  it("reports an infinite squeeze when nothing can exit", () => {
+    const c = crowdedExit(60, 1_000_000, 0);
+    expect(c.queueUsd).toBe(600_000);
+    // Infinity is correct in-memory but becomes null in JSON: serializers
+    // must map it (the receipt snapshot uses -1).
+    expect(c.squeeze).toBe(Infinity);
+  });
+
+  it("computes a finite squeeze when there is capacity", () => {
+    expect(crowdedExit(60, 1_000_000, 300_000).squeeze).toBeCloseTo(2, 12);
   });
 });
 

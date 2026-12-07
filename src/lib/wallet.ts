@@ -123,8 +123,11 @@ export function summarizeWallet(args: {
 }): WalletReport {
   const holdings = [...args.holdings].sort((a, b) => b.valueUsd - a.valueUsd);
   const solValueUsd = args.solValueUsd ?? 0;
-  const assessed = holdings.filter((h) => h.assessed && h.exitUsd !== null);
-  const unassessed = holdings.filter((h) => !h.assessed);
+  // A holding only counts as assessed when it has an exit value: anything
+  // else would otherwise vanish from both the assessed and unassessed buckets.
+  const isAssessed = (h: WalletHolding) => h.assessed && h.exitUsd !== null;
+  const assessed = holdings.filter(isAssessed);
+  const unassessed = holdings.filter((h) => !isAssessed(h));
 
   const assessedValueUsd =
     assessed.reduce((s, h) => s + h.valueUsd, 0) + solValueUsd;
@@ -132,6 +135,12 @@ export function summarizeWallet(args: {
     assessed.reduce((s, h) => s + (h.exitUsd ?? 0), 0) + solValueUsd;
   const totalValueUsd =
     holdings.reduce((s, h) => s + h.valueUsd, 0) + solValueUsd;
+
+  const rawHaircut =
+    assessedValueUsd > 0 ? 1 - totalExitUsd / assessedValueUsd : 0;
+  const haircut = Number.isFinite(rawHaircut)
+    ? Math.min(1, Math.max(0, rawHaircut))
+    : 0;
 
   return {
     owner: args.owner,
@@ -144,7 +153,7 @@ export function summarizeWallet(args: {
     totalValueUsd,
     assessedValueUsd,
     totalExitUsd,
-    haircut: assessedValueUsd > 0 ? 1 - totalExitUsd / assessedValueUsd : 0,
+    haircut,
     generatedAt: new Date().toISOString(),
   };
 }

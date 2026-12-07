@@ -47,7 +47,7 @@ USE_FIXTURES=0
 | `npm run build` | Production build + type check + lint |
 | `npm start` | Production server |
 | `npm run lint` | ESLint |
-| `npm test` | Vitest: exit simulator, routing, capacity, scoring |
+| `npm test` | Vitest: exit simulator, routing, capacity, scoring, wallet assessment, receipt digest |
 
 ## Architecture
 
@@ -70,6 +70,9 @@ lib/
  ├─ coingecko.ts  rate-limited, cached Pro API client
  ├─ cache.ts      SWR + single-flight in-memory cache
  ├─ fixtures.ts   demo dataset (8 Solana tokens)
+ ├─ helius.ts     Solana JSON-RPC client
+ ├─ wallet.ts     position assessment + wallet summary
+ ├─ receipt.ts    canonical snapshot, SHA-256 digest, memo build/parse
  └─ json.ts       safe accessors for untrusted API JSON
 ```
 
@@ -82,19 +85,17 @@ The exit engine is pure TypeScript with no network dependency, which is why it i
 | `GET /onchain/networks/solana/tokens/{mint}` | Token identity, price, market cap, FDV |
 | `GET /onchain/networks/solana/tokens/{mint}/pools` | Every pool, its reserves and age → the entire exit simulation |
 | `GET /onchain/networks/solana/tokens/{mint}/holders` | Top-10 concentration → crowded-exit heuristic |
-| `GET /onchain/networks/solana/pools/{pool}/info` | Pool detail (fee tier, reserve split) |
-| `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour` | Price context for the report |
-| `GET /onchain/pools/megafilter` | Risk-board discovery params (Analyst+) |
-| `GET /coins/markets` | Reference market context for listed coins |
-| `GET /simple/token_price/{platform}` | USD value of wallet holdings (batched) |
+| `GET /onchain/wallets/{address}/balances` | SPL balances for the wallet dashboard |
 | `GET /simple/price` | SOL reference price |
 
-Data is attributed as **Data by CoinGecko** in the UI and README, per the attribution guide.
+`coingecko.ts` also exposes helpers for pool info/OHLCV, megafilter, coins markets and batched token prices; they are not wired into the current UI.
+
+**Data by CoinGecko.** Attribution is also shown in the UI, per the attribution guide.
 
 ## How Solana is used
 
 - The entire dataset is **Solana onchain** pool and token data (network id `solana`).
-- **Wallet dashboard** (`/wallet`): connect Phantom (or any injected Solana provider), read SPL + Token-2022 balances over Helius RPC (`getTokenAccountsByOwner`, `getBalance`), then simulate exiting each position into its real pools. Read-only: no signatures, no custody, no transactions.
+- **Wallet dashboard** (`/wallet`): connect Phantom (or any injected Solana provider), read SPL balances from Coingecko's onchain wallet endpoint plus the SOL balance over Helius RPC (`getBalance`), then simulate exiting each position into its real pools. Reading a wallet is read-only: no custody, and no transaction is sent.
 - A bundled demo portfolio (`/wallet` → "Try demo portfolio") shows the flow without a wallet.
 - **Onchain receipt**: the report is canonicalized to deterministic JSON, SHA-256 hashed, and stamped in a Solana Memo transaction (`lifeboat:v1:<mint>:<digest>:<timestamp>`) signed by the user's wallet. The snapshot can be downloaded, and anyone can re-hash it and compare with the memo; `/api/memo/verify/<signature>` reads the memo back from chain. This makes a shared report tamper-evident.
 - The product is read-only: no custody, no transactions beyond the optional memo, no program.

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSimplePrice, getWalletBalances } from "@/lib/coingecko";
+import { getSimplePrice, getWalletBalances, hasApiKey } from "@/lib/coingecko";
 import { solanaRpc } from "@/lib/helius";
 import { asArray, asNumber, asObject, asString, atPath } from "@/lib/json";
 import { getTokenSummary } from "@/lib/report";
@@ -56,6 +56,15 @@ export async function GET(
     return NextResponse.json(
       { error: "Invalid Solana wallet address" },
       { status: 400 },
+    );
+  }
+  if (!hasApiKey()) {
+    return NextResponse.json(
+      {
+        error:
+          "Live wallet lookup needs COINGECKO_API_KEY. Use the demo portfolio instead.",
+      },
+      { status: 503 },
     );
   }
 

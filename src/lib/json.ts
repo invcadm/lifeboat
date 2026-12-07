@@ -11,7 +11,14 @@ export function asArray(v: unknown): unknown[] {
 }
 
 export function asNumber(v: unknown, fallback = 0): number {
-  const n = typeof v === "number" ? v : Number(v);
+  // Only numbers and non-empty numeric strings. Number(null) = 0, Number(true)
+  // = 1 and Number([5]) = 5 would silently fabricate values from API JSON.
+  const n =
+    typeof v === "number"
+      ? v
+      : typeof v === "string" && v.trim() !== ""
+        ? Number(v)
+        : Number.NaN;
   return Number.isFinite(n) ? n : fallback;
 }
 

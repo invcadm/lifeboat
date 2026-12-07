@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { CrowdedGauge } from "@/components/crowded-gauge";
 import { ExitCurve } from "@/components/exit-curve";
 import { GradeChip } from "@/components/grade-chip";
@@ -7,6 +8,14 @@ import { StampButton } from "@/components/stamp-button";
 import { fmtPct, fmtPrice, fmtUsd, shortMint } from "@/lib/format";
 import { getExitReport } from "@/lib/report";
 import type { ExitReport, Grade } from "@/lib/types";
+
+// One decimal is fine for normal ECRs, but tiny-but-nonzero ratios would
+// render as "0.0%" and read as exactly zero. Keep one decimal, add precision
+// only when the value would otherwise round away.
+function fmtEcrPct(fraction: number): string {
+  const digits = fraction > 0 && fraction < 0.001 ? 3 : 1;
+  return fmtPct(fraction, digits);
+}
 
 function gradeCopy(grade: Grade): string {
   switch (grade) {
@@ -65,32 +74,18 @@ export default async function TokenPage({
   try {
     report = await getExitReport(decodeURIComponent(mint));
   } catch {
-    return (
-      <section className="mx-auto w-full max-w-6xl px-5 py-20">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
-          404 · token not found
-        </p>
-        <h1 className="mt-4 max-w-xl text-3xl font-semibold tracking-[-0.03em]">
-          No exit data for that mint.
-        </h1>
-        <p className="mt-3 max-w-lg text-[15px] text-muted">
-          In demo mode only the tokens on the Exit Board exist. Paste one of their
-          mint addresses, or a symbol like DEMO.
-        </p>
-        <Link
-          href="/"
-          className="mt-8 inline-flex h-10 items-center rounded-md bg-ink px-4 font-mono text-xs uppercase tracking-[0.12em] text-paper"
-        >
-          Back to the board
-        </Link>
-      </section>
-    );
+    notFound();
   }
 
   const { token, capacity, crowdedExit, ecrRange } = report;
   const showRange =
     Math.abs(capacity.at20PctOptimistic - capacity.at20PctPessimistic) >
     capacity.at20Pct * 0.02;
+  // ecrRange is [pessimistic, optimistic], but the pessimistic capacity can
+  // exceed the optimistic one (withQuoteScale only lowers quote reserves), so
+  // present it as an actual low–high range instead of trusting array order.
+  const rangeLo = Math.min(ecrRange[0], ecrRange[1]);
+  const rangeHi = Math.max(ecrRange[0], ecrRange[1]);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-5 py-10">
@@ -138,11 +133,11 @@ export default async function TokenPage({
                 ECR
               </p>
               <p className="tnum mt-1 font-mono text-2xl font-semibold">
-                {fmtPct(report.ecr, 1)}
+                {fmtEcrPct(report.ecr)}
               </p>
               {showRange ? (
                 <p className="tnum mt-0.5 font-mono text-[10px] text-paper/40">
-                  CLMM range {fmtPct(ecrRange[0], 1)} – {fmtPct(ecrRange[1], 1)}
+                  CLMM range {fmtEcrPct(rangeLo)} – {fmtEcrPct(rangeHi)}
                 </p>
               ) : null}
             </div>
@@ -207,6 +202,7 @@ export default async function TokenPage({
             queueUsd={crowdedExit.queueUsd}
             capacity20={capacity.at20Pct}
             top10Pct={crowdedExit.top10HolderPct}
+            known={crowdedExit.top10Known}
           />
         </section>
       </div>
